@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Notandro</title>
+<meta name="description" content="Notandro — suas notas e anotações em pastas, instalável, offline e com sincronização opcional pelo Google Drive.">
+<meta name="theme-color" content="#4527a0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23512da8'/%3E%3Ctext x='50' y='72' font-size='64' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notandro">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#512da8;--navy2:#4527a0;--btn:#7e57c2;--gold:#9575cd;--bg:#f4f4f6;--ink:#212121;--mut:#616161;--line:#e0e0e6;--red:#d63a3a;--org:#e08a00;--grn:#22a35a;--blu:#512da8}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:11px 16px 12px;position:sticky;top:0;z-index:30}
+.headrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.brand{font-size:clamp(19px,2.6vw,25px);color:#fff;font-weight:800;letter-spacing:-.01em;line-height:1.15;min-width:0}
+.headicons{display:flex;align-items:center;gap:9px;justify-self:end}
+.iconbtn{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:21px;display:grid;place-items:center;flex:none}
+@media(max-width:980px){
+ .headrow{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
+ .brand{font-size:18px}
+  .iconbtn{width:42px;height:42px;font-size:19px}
+ .iconbtn.gold{font-size:25px}
+}
+.iconbtn.gold{background:var(--btn);color:#fff;font-size:28px;font-weight:700}
+@media(max-width:980px){.iconbtn.gold{font-size:25px}}
+.iconbtn:active{transform:scale(.96)}
+#searchbar{display:none;margin-top:10px}
+#searchbar.open{display:block}
+#search{width:100%;padding:13px 16px;border:0;border-radius:999px;font-size:16px;outline:3px solid var(--gold)}
+#syncstatus{font-size:12px;color:#d1c4e9;margin-top:3px;text-align:center;line-height:1.4}
+#syncstatus:empty{display:none}
+#syncstatus button{color:#d1c4e9;font-weight:700;text-decoration:underline;padding:0}
+main{padding:14px 14px 40px;max-width:2080px;margin:auto}
+.tabs{display:flex;align-items:center;gap:2px;background:#fff;border-radius:18px;padding:6px;margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;white-space:nowrap;padding:11px 13px;border-radius:13px;color:#616161;font-weight:700;font-size:15px;cursor:grab;user-select:none;-webkit-user-select:none}
+.tab.dropinto{outline:3px solid var(--gold);outline-offset:-3px}
+.tab b{color:#9575cd}.tab.on{background:var(--btn);color:#fff}.tab.on b{color:#d1c4e9}
+.board{display:grid;gap:14px}
+.colhead{display:none}
+.cards{display:grid;gap:14px;align-content:start}
+.card{background:#fff;border-radius:18px;padding:16px 16px 15px 20px;position:relative;box-shadow:0 2px 10px rgba(49,27,146,.07);cursor:grab;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card:active{cursor:grabbing}
+.card.dragsrc{opacity:.32}
+.cardtools{float:right;display:flex;align-items:center;gap:3px;margin:-5px -5px 4px 8px}
+.cardtools .cardnote{min-width:64px;height:34px;padding:0 12px;border-radius:999px;background:#ede7f6;color:#512da8;border:1.5px solid rgba(81,45,168,.75);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;flex:none}
+.cardnote:hover{background:#d1c4e9}
+.column.lixeira-col{background:rgba(81,45,168,.06);border:1.5px dashed rgba(81,45,168,.45);border-radius:22px;padding:12px}
+.column.lixeira-col .card{background:#fafafa;opacity:.88}
+.column.lixeira-col .empty{background:rgba(255,255,255,.7);border-color:rgba(81,45,168,.4)}
+.tab.lixeira-tab{box-shadow:inset 0 0 0 1.5px rgba(81,45,168,.5);background:#ede7f6}
+.tab.lixeira-tab.on{background:var(--btn)}
+.trashbar{display:flex;justify-content:flex-end;margin-bottom:10px}
+#alarmbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:120;background:#ede7f6;border:2px solid var(--gold);border-radius:18px;padding:14px 16px;box-shadow:0 14px 40px rgba(49,27,146,.35);display:none;max-width:min(560px,94vw);width:max-content}
+#alarmbar.open{display:block}
+#alarmbar b{font-size:17px}
+#alarmbar .row{margin-top:10px}
+.colfixed{color:#512da8;font-size:13px;padding:5px 2px;line-height:1;flex:none}
+body.dragging{overscroll-behavior:none}
+body.dragging *{cursor:grabbing!important}
+.dragghost{position:fixed;z-index:220;pointer-events:none;box-shadow:0 22px 55px rgba(49,27,146,.38);transform:rotate(1.4deg);opacity:.97;margin:0}
+#dropind{position:fixed;z-index:215;height:5px;border-radius:99px;background:var(--gold);box-shadow:0 0 0 2px rgba(81,45,168,.35);pointer-events:none;display:none}
+#dropind.vert{width:5px;height:auto}
+.cards.dropinto{outline:3px dashed var(--gold);outline-offset:5px;border-radius:18px}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#c5b3e6}
+.card:before{background:var(--gold)}
+.card h3{margin:0 0 7px;font-size:19px;line-height:1.25}
+.preview{color:#616161;font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;max-height:2.8em;word-break:break-word;margin-bottom:11px}
+.tags{display:flex;flex-wrap:nowrap;gap:7px;min-width:0;overflow:hidden}
+.tag{background:#ede7f6;color:#616161;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:650;white-space:nowrap;flex:none}
+.tag.cat{flex:0 1 auto;min-width:0;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.tag.over{background:#fde8e8;color:#c62828}.tag.today{background:#ede7f6;color:#512da8}
+.empty{background:#fff;border:2px dashed var(--line);border-radius:18px;padding:34px 18px;text-align:center;color:var(--mut)}
+@media(min-width:900px){
+ .tabs{display:none}
+ .board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:14px;scrollbar-width:thin}
+ .column{flex:0 0 400px;width:400px;min-width:400px;max-width:400px}
+ .column.dragsrc{opacity:.32}
+ .colhead{display:flex;align-items:center;gap:6px;padding:4px 2px 12px;font-weight:800;font-size:17px}
+ .colhandle{color:#9575cd;cursor:grab;touch-action:none;padding:5px 2px;font-size:16px;line-height:1}
+ .colname{cursor:default;border-radius:8px;padding:3px 5px;margin-left:-5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .column.lixeira-col .colhead{padding-top:0}
+ .colhead .count{color:var(--mut)} .colhead .sp{flex:1}
+ .colplus{width:37px;height:37px;border-radius:50%;background:var(--btn);color:#fff;font-size:22px;font-weight:700;flex:none}
+  .card h3{font-size:17px}
+}
+.renameinput{font:inherit;font-weight:800;color:var(--ink);border:2px solid var(--gold);border-radius:9px;padding:5px 8px;width:min(210px,58vw);outline:none;background:#fff}
+
+/* ===== PWA / ajustes do espaço aprovado ===== */
+.headrow{grid-template-columns:minmax(0,1fr) auto}
+.brand{font-size:clamp(22px,3vw,29px)}
+#syncstatus{font-size:11.5px;color:#d1c4e9;margin:0;text-align:right;line-height:1.25;max-width:150px;align-self:center}
+@media(max-width:640px){#syncstatus{display:none}}
+.cardnote{min-width:72px;height:38px;font-size:15px}
+.tagsrow{display:flex;align-items:center;gap:8px;margin-top:2px}
+.tagsrow .tags{flex:1;min-width:0}
+.movearrow{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-size:17px;font-weight:800;display:grid;place-items:center}
+.movearrow:active{transform:scale(.94)}
+.movearrow.off{opacity:.25;pointer-events:none}
+.nbtn.circled{border:1.5px solid #c5b3e6;border-radius:50%;width:44px;padding:0}
+#notecontent p{margin:0 0 1em}
+#notecontent p.kb-subhead{margin-bottom:.15em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* ===== Notandro: FAB, categorias, cards de link ===== */
+#fab{position:fixed;right:22px;bottom:26px;z-index:40;width:62px;height:62px;border-radius:50%;background:var(--btn);color:#fff;font-size:34px;font-weight:400;display:grid;place-items:center;box-shadow:0 10px 28px rgba(49,27,146,.4)}
+#fab:active{transform:scale(.95)}
+#fabmenu{position:fixed;right:22px;bottom:100px;z-index:40;display:none;flex-direction:column;gap:10px;align-items:flex-end}
+#fabmenu.open{display:flex}
+#fabmenu button{background:#fff;color:var(--navy);font-weight:750;font-size:16px;padding:13px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(49,27,146,.3);border:1.5px solid var(--line)}
+#catpills{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+#catpills.open{display:flex}
+.catpill{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 15px;font-size:14px;font-weight:700}
+.catpill.on{background:#fff;color:var(--navy);border-color:#fff}
+.overlay.above{z-index:75}
+.nbtn.hl-p{background:#f8bbd0}
+#nfontfamily{height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-weight:700;padding:0 8px;flex:none}
+.linkcard{display:flex;gap:14px;align-items:center;background:#f5f5f7;border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin:8px 0;text-decoration:none!important;color:var(--ink)!important;max-width:560px}
+.linkcard:hover{border-color:var(--gold)}
+.linkcard .lc-ico{flex:none;width:46px;height:46px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:800}
+.linkcard .lc-body{min-width:0}
+.linkcard .lc-title{font-weight:750;font-size:.86em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.linkcard .lc-url{color:var(--mut);font-size:.72em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.linkcard.yt{flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
+.linkcard.yt .lc-thumb{position:relative;display:block}
+#notecontent .linkcard.yt .lc-thumb img{width:100%;max-width:none;max-height:none;border:0;border-radius:0;margin:0;display:block;aspect-ratio:16/9;object-fit:cover}
+.linkcard.yt .lc-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:52px;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.linkcard.yt .lc-foot{display:flex;gap:12px;align-items:center;padding:10px 16px 12px}
+.linkcard .lc-ico.jw{background:#512da8;font-size:17px;letter-spacing:.02em}
+.linkcard .lc-ico.ytico{background:#c00}
+</style></head><body>
+<header>
+ <div class="headrow">
+  <div class="brand">Notandro</div>
+  <div class="headicons">
+   <span id="syncstatus" role="status" aria-live="polite"></span>
+   <button class="iconbtn" id="btnsearch" title="Buscar" aria-label="Buscar">⌕</button>
+   <button class="iconbtn" id="btnsync" title="Sincronização e configurações" aria-label="Sincronizar">↻</button>
+  </div>
+ </div>
+ <div id="searchbar"><input id="search" type="search" placeholder="Buscar em todas as pastas…" autocomplete="off">
+  <div id="catpills" aria-label="Filtrar por categoria"></div></div></header>
+<main>
+ <nav class="tabs" id="tabs"></nav>
+ <section class="board" id="board"></section>
+</main>
+<button id="fab" title="Criar" aria-label="Criar nota ou pasta">+</button>
+<div id="fabmenu">
+ <button id="fab-note">🗒 Nova nota</button>
+ <button id="fab-folder">▦ Nova pasta</button>
+</div>
+<style>
+.overlay{position:fixed;inset:0;background:rgba(49,27,146,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:680px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
+@media(min-width:700px){.overlay{align-items:center;padding:20px}.sheet{border-radius:22px}}
+.sheet h2{margin:0 44px 6px 0;font-size:23px;line-height:1.25}
+.x{float:right;width:40px;height:40px;border-radius:50%;background:#ede7f6;font-size:19px}
+.meta{color:var(--mut);line-height:1.65;margin:12px 0}
+.noteprev{color:#424242;line-height:1.55;white-space:pre-wrap;margin:10px 0 4px}
+.btn{display:inline-block;padding:12px 18px;border-radius:999px;background:var(--btn);color:#fff;font-weight:750}
+.btn.gold{background:var(--btn);color:#fff}.btn.ghost{background:#ede7f6;color:var(--navy)}
+.btn.danger{background:#fde8e8;color:#b71c1c}.btn.small{padding:8px 14px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.edithead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.edithead h2{margin:0 auto 0 0}
+.edithead .btn{padding:9px 14px;font-size:14px}
+label.f{display:block;margin:14px 0 5px;font-weight:700;font-size:14px;color:#424242}
+input.t,select.t{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.noteline{display:flex;align-items:center;gap:10px;margin-top:18px}
+.noteline .notelabel{font-size:15px;font-weight:700;color:var(--navy)}
+.noteicon{width:42px;height:42px;border-radius:50%;background:#ede7f6;color:#512da8;font-size:20px;border:1.5px solid var(--gold)}
+details.opt{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+details.opt summary{font-weight:700;color:var(--navy);cursor:pointer;padding:6px 0}
+.hint{color:var(--mut);font-size:14px;line-height:1.55}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(90px);bottom:22px;background:#311b92;color:#fff;padding:13px 18px;border-radius:14px;z-index:90;display:flex;gap:16px;align-items:center;transition:.25s;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#toast.show{transform:translateX(-50%)}
+#toast button{color:#d1c4e9;font-weight:800}
+/* Nota tela cheia */
+#noteview{position:fixed;inset:0;height:100dvh;background:#fff;z-index:70;display:none;flex-direction:column}
+#noteview.open{display:flex}
+#noteview.full #notebar,#noteview.full #fmtbar,#noteview.full #exportbar{display:none}
+#nfullout{display:none;position:absolute;top:10px;right:10px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:20px;color:var(--navy);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#noteview.full #nfullout{display:grid;place-items:center}
+#notebar{flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;max-width:100%}
+#notebar .sp{flex:1}
+.nbtn{min-width:44px;height:44px;padding:0 8px;border-radius:12px;font-size:20px;color:var(--navy);display:grid;place-items:center;flex:none}
+#nficha{width:auto;min-width:0;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;font-weight:750;white-space:nowrap}
+.nbtn:hover,.nbtn.on{background:#ede7f6}
+.nbtn.hl-y{background:#fff59d}.nbtn.hl-b{background:#bbdefb}
+#fmtbar{display:none;flex:none;gap:4px;padding:7px 10px;border-bottom:1px solid var(--line);background:#f5f5f7;overflow-x:auto}
+#fmtbar.open{display:flex}
+#exportbar{display:none;flex:none;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:#f5f5f7;align-items:center}
+#exportbar.open{display:flex}
+#saved{font-size:13px;color:var(--grn);font-weight:700;min-width:58px;text-align:right}
+/* ===== Versão 6: barra da nota cabe inteira em retrato no celular ===== */
+@media(max-width:640px){
+ header{padding:10px 12px}
+ .brand{font-size:20px}
+ #notebar{gap:1px;padding:6px 4px;justify-content:space-between}
+ #notebar .sp{display:none}
+ #notebar .nbtn{min-width:40px;width:40px;height:42px;padding:0;font-size:19px;border-radius:11px}
+ #notebar .nbtn.circled{width:40px}
+ #notebar #nficha{width:auto;min-width:60px;padding:0 10px;font-size:15px;border-radius:999px}
+ /* "Salvo ✓" vira selinho flutuante: não rouba largura da barra */
+ #saved{position:absolute;top:60px;right:10px;z-index:6;min-width:0;background:#e8f5e9;padding:3px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.14);pointer-events:none}
+ #saved:empty{display:none}
+ /* formatação quebra em linhas: tudo visível, sem rolagem escondida */
+ #fmtbar{flex-wrap:wrap;overflow-x:visible;gap:2px;padding:6px}
+ #fmtbar .nbtn{min-width:40px;width:40px;height:42px;padding:0}
+ #nfontfamily{height:42px;max-width:118px}
+ #exportbar{flex-wrap:wrap}
+ #exportbar .hint{flex-basis:100%}
+}
+@media(max-width:359px){
+ #notebar{gap:0;padding:6px 2px}
+ #notebar .nbtn{min-width:36px;width:36px}
+ #notebar .nbtn.circled{width:36px}
+ #notebar #nficha{min-width:54px;padding:0 8px;font-size:14px}
+}
+#notearea{flex:1;overflow:auto;padding:18px clamp(12px,1.6vw,22px) 60px}
+#notetitle{font-size:24px;color:var(--ink);font-weight:800;margin-bottom:12px;outline:none;line-height:1.25;word-wrap:break-word}
+#notetitle:empty:before{content:"Título da nota";color:#9e9e9e}
+#notetitle[contenteditable="true"]{border-bottom:2px dashed var(--line);padding-bottom:6px}
+#notecontent{outline:none;font-size:19px;line-height:1.65;min-height:55dvh;word-wrap:break-word}
+#notecontent:empty:before{content:"Escreva sua nota…";color:#9e9e9e}
+#notecontent img{max-width:221px;max-height:221px;border-radius:10px;vertical-align:middle;cursor:pointer;margin:4px 2px;border:1px solid var(--line)}
+#notecontent a{color:var(--blu)}
+#notecontent table{border-collapse:collapse;margin:10px 0;max-width:100%}
+#notecontent td,#notecontent th{border:1px solid #c5b3e6;padding:6px 10px;min-width:56px;vertical-align:top}
+#notecontent th{background:#ede7f6}
+#imgview{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:80;display:none;place-items:center;padding:18px}
+#imgview.open{display:grid}
+#imgview img{max-width:100%;max-height:92dvh;border-radius:10px}
+@media print{body>*{display:none!important}#printarea{display:block!important}}
+#printarea{display:none;font-family:Georgia,serif;line-height:1.6;padding:10px}
+#printarea img{max-width:286px;max-height:286px}
+#printarea table{border-collapse:collapse}#printarea td,#printarea th{border:1px solid #999;padding:5px 9px}
+</style>
+
+<div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<div id="noteview">
+ <button id="nfullout" title="Sair da tela cheia">⛶</button>
+ <div id="notebar">
+  <button class="nbtn circled" id="nback" title="Voltar">←</button>
+  <button class="nbtn" id="nfmt" title="Formatação de texto">A</button>
+  <button class="nbtn" id="nundo" title="Desfazer">↩</button>
+  <button class="nbtn" id="nredo" title="Refazer">↪</button>
+  <div class="sp"></div>
+  <button class="nbtn" id="nficha" title="Abrir a ficha desta nota">Ficha</button>
+  <div class="sp"></div>
+  <span id="saved"></span>
+  <button class="nbtn" id="nfull" title="Ler em tela cheia">⛶</button>
+  <button class="nbtn" id="nedit" title="Editar nota">✎</button>
+  <button class="nbtn circled" id="nexport" title="Exportar">⤓</button>
+ </div>
+ <div id="fmtbar">
+  <button class="nbtn" data-cmd="bold" title="Negrito"><b>B</b></button>
+  <button class="nbtn" data-cmd="italic" title="Itálico"><i>I</i></button>
+  <button class="nbtn" data-cmd="underline" title="Sublinhado"><u>U</u></button>
+  <button class="nbtn" data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+  <button class="nbtn" id="nimg" title="Inserir imagem">🖼</button>
+  <button class="nbtn" id="nfontplus" title="Aumentar a letra do trecho selecionado" style="font-size:19px;font-weight:700">A+</button>
+  <button class="nbtn" id="nfontminus" title="Diminuir a letra do trecho selecionado" style="font-size:19px;font-weight:700">A−</button>
+  <select id="nfontfamily" title="Fonte do trecho selecionado (ou da nota inteira)">
+   <option value="">Fonte</option>
+   <option value="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">Padrão</option>
+   <option value="Arial,Helvetica,sans-serif">Arial</option>
+   <option value="Calibri,'Segoe UI',Arial,sans-serif">Calibri</option>
+   <option value="Georgia,'Times New Roman',serif">Georgia</option>
+   <option value="'Courier New',Courier,monospace">Courier New</option>
+  </select>
+  <button class="nbtn hl-y" id="hly" title="Destaque amarelo">A</button>
+  <button class="nbtn hl-b" id="hlb" title="Destaque azul">A</button>
+  <button class="nbtn hl-p" id="hlp" title="Destaque rosa claro">A</button>
+  <button class="nbtn" data-cmd="justifyLeft" title="Alinhar à esquerda">⇤</button>
+  <button class="nbtn" data-cmd="justifyCenter" title="Centralizar">↔</button>
+  <button class="nbtn" data-cmd="justifyRight" title="Alinhar à direita">⇥</button>
+  <button class="nbtn" data-cmd="justifyFull" title="Justificar">☰</button>
+  <button class="nbtn" id="nlink" title="Inserir hiperlink">🔗</button>
+  <button class="nbtn" data-cmd="insertUnorderedList" title="Lista com marcadores">•☰</button>
+  <button class="nbtn" id="ncheck" title="Caixa de seleção">☑</button>
+  <button class="nbtn" id="nerase" title="Limpar formatação do trecho selecionado">⌫</button>
+ </div>
+ <div id="exportbar"><b>Exportar:</b>
+  <button class="btn ghost small" id="exp-txt">TXT</button>
+  <button class="btn ghost small" id="exp-rtf">RTF</button>
+  <button class="btn ghost small" id="exp-pdf">PDF</button>
+  <span class="hint">PDF abre a impressão: escolha “Salvar como PDF”.</span>
+ </div>
+ <div id="notearea"><div id="notetitle"></div><div id="notecontent"></div></div>
+ <input type="file" id="imgfile" accept="image/*" hidden>
+</div>
+<div id="imgview"><img alt="Imagem da nota"></div>
+<div id="alarmbar" role="alert"><b>🔔 Lembrete</b><div id="alarmmsg" style="margin-top:4px;line-height:1.45"></div>
+ <div class="row"><button class="btn gold small" id="alarm-dismiss">Dispensar</button>
+ <button class="btn ghost small" id="alarm-snooze">Adiar 10 min</button></div></div>
+<input type="file" id="importfile" accept=".json,application/json" hidden>
+<div id="toast"><span id="toastmsg"></span><button id="toastbtn" hidden>Desfazer</button></div>
+<div id="printarea"></div>
+<script>
+"use strict";
+const DEFAULT_COLS=[{id:"gerais",title:"Gerais"},{id:"pessoais",title:"Pessoais"},
+ {id:"trabalho",title:"Trabalho"},{id:"prompts",title:"Prompts"},{id:"lixeira",title:"Lixeira"}];
+const FIXED_COLS=["lixeira"];
+const isFixedCol=id=>FIXED_COLS.includes(id);
+const LS="notandro-dados-v1";
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const strip=h=>{const d=document.createElement("div");d.innerHTML=(h||"").replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi," ");return d.textContent.replace(/\s+/g," ").trim()};
+let state={cards:[],columns:JSON.parse(JSON.stringify(DEFAULT_COLS)),updatedAt:0};
+let activeCol="gerais",query="",queryCat="";
+
+
+function seed(){
+ const mk=(title,note,col,cat)=>({id:uid(),title,note,col,due:"",time:"",rec:"",cat:cat||"Exemplo",created:Date.now()});
+ return[
+  mk("Bem-vindo ao Notandro 👋","<p>Nota de <b>exemplo</b> — pode apagar quando quiser.</p><p><br></p><p><b>COMO USAR</b></p><p>Toque numa nota para abrir direto o texto em tela cheia. O botão <b>Ficha</b> no nota (e dentro da nota) abre os detalhes: categoria, lembrete e pasta.</p><p>O botão <b>+</b> no canto inferior cria nota ou pasta nova. As setinhas ‹ › movem a nota para a pasta vizinha; no celular, toque e segure para arrastar.</p>","gerais"),
+  mk("Buscar e categorias","<p>Na lupa 🔍, além de buscar texto em todas as pastas, aparecem <b>pílulas com as suas categorias</b>: toque numa para filtrar, toque de novo para limpar. Pastas sem resultado não aparecem na busca.</p><p>Defina a categoria de cada nota na <b>Ficha</b>.</p>","gerais"),
+  mk("Exemplo pessoal","<p>Suas anotações pessoais moram aqui. Edite, mova ou apague à vontade — o que for apagado vai para a <b>Lixeira</b>, sem perguntar, e dá para desfazer.</p>","pessoais"),
+  mk("Exemplo de trabalho","<p>Na Ficha você pode pôr um <b>lembrete</b> com data, hora e recorrência: com o Notandro aberto, toca um sino, aparece um aviso e a aba do navegador pisca.</p>","trabalho"),
+  mk("Links viram cards","<p>Um link sozinho num parágrafo vira um card clicável na leitura. Experimente colar um link do YouTube, do jw.org ou do wol.jw.org numa linha só dele:</p><p>https://www.jw.org/pt/</p><p>Selecione um texto e toque em 🔗 na barra de formatação para transformar o trecho em link.</p>","prompts")];
+}
+function ensureFixedCol(data,id,title){
+ let col=data.columns.find(c=>c.id===id);
+ if(!col){
+  col=data.columns.find(c=>norm(c.title)===norm(title));
+  if(col){const old=col.id;col.id=id;
+   data.cards.forEach(c=>{if(c.col===old)c.col=id})}
+  else{col={id,title};data.columns.push(col)}
+ }
+ col.title=title;
+ data.columns.forEach(c=>{if(c.id!==id&&norm(c.title)===norm(title))c.title=title+" (outra)"});
+ return col;
+}
+function pinFixedColumns(data){
+ /* Lixeira sempre a última (cria se faltar); nenhuma outra pasta é fixa */
+ const lixeira=ensureFixedCol(data,"lixeira","Lixeira");
+ data.columns=data.columns.filter(c=>!isFixedCol(c.id));
+ data.columns.push(lixeira);
+}
+function pinLixeira(data){pinFixedColumns(data)}
+function normalizeData(data){
+ if(!data||typeof data!=="object")data={};
+ if(!Array.isArray(data.cards))data.cards=[];
+ if(!Array.isArray(data.columns)||!data.columns.length)
+  data.columns=JSON.parse(JSON.stringify(DEFAULT_COLS));
+ const seen=new Set();
+ data.columns=data.columns.filter(c=>c&&c.id&&String(c.title||"").trim()&&!seen.has(c.id)&&seen.add(c.id))
+  .map(c=>({id:String(c.id),title:String(c.title).trim()}));
+ if(!data.columns.length)data.columns=JSON.parse(JSON.stringify(DEFAULT_COLS));
+ pinLixeira(data);
+ data.cards.forEach(c=>{
+  delete c.origin;delete c.prio;
+  if(!data.columns.some(x=>x.id===c.col)){
+   const id=c.col?String(c.col):data.columns[0].id;
+   if(c.col)data.columns.push({id,title:String(c.col)});
+   c.col=id;
+  }
+ });
+ pinLixeira(data); // pasta recriada acima nunca fica depois da Lixeira
+ return data;
+}
+function normalizeState(){
+ state=normalizeData(state);
+ if(!state.columns.some(c=>c.id===activeCol))activeCol=state.columns[0].id;
+}
+function load(){
+ try{const raw=localStorage.getItem(LS);
+  if(raw){state=JSON.parse(raw)}
+  else{state={cards:seed(),columns:JSON.parse(JSON.stringify(DEFAULT_COLS)),updatedAt:Date.now()};persist(false)}
+ }catch(e){state={cards:seed(),columns:JSON.parse(JSON.stringify(DEFAULT_COLS)),updatedAt:Date.now()}}
+ normalizeState();
+}
+function persist(sync=true){
+ state.updatedAt=Date.now();
+ try{localStorage.setItem(LS,JSON.stringify(state))}
+ catch(e){toast("Armazenamento do navegador cheio — apague imagens grandes das notas ou esvazie a Lixeira.")}
+ if(sync&&typeof scheduleDriveSync==="function")scheduleDriveSync();
+}
+const byId=id=>state.cards.find(c=>c.id===id);
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dueLabel(c){
+ if(!c.due)return"";
+ const t=todayStr(),tm=new Date();tm.setDate(tm.getDate()+1);
+ const tms=tm.getFullYear()+"-"+String(tm.getMonth()+1).padStart(2,"0")+"-"+String(tm.getDate()).padStart(2,"0");
+ const d=new Date(c.due+"T12:00:00");
+ let s=c.due===t?"Hoje":c.due===tms?"Amanhã":
+  d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")+", "+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+ return s+(c.time?" · "+c.time:"");
+}
+function visible(c){
+ if(queryCat&&norm(c.cat||"")!==norm(queryCat))return false;
+ if(query){const hay=norm(c.title+" "+strip(c.note)+" "+(c.cat||""));
+  if(!hay.includes(norm(query)))return false}
+ return true;
+}
+function renderCatPills(){
+ const cats=[...new Set(state.cards.map(c=>(c.cat||"").trim()).filter(Boolean))]
+  .sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ const box=$("#catpills");
+ box.innerHTML=cats.map(cat=>`<button class="catpill ${norm(cat)===norm(queryCat)?"on":""}" data-catpill="${esc(cat)}" title="Filtrar pela categoria ${esc(cat)}">${esc(cat)}</button>`).join("");
+ box.classList.toggle("open",$("#searchbar").classList.contains("open")&&cats.length>0);
+ box.querySelectorAll("[data-catpill]").forEach(b=>b.onclick=()=>{
+  queryCat=norm(queryCat)===norm(b.dataset.catpill)?"":b.dataset.catpill;
+  render();$("#search").focus()});
+}
+function render(){
+ const searching=!!(query||queryCat);
+ renderCatPills();
+ $("#tabs").innerHTML=state.columns.map(col=>{
+   const n=state.cards.filter(c=>c.col===col.id&&visible(c)).length;
+   const fixed=isFixedCol(col.id);
+   return`<button class="tab ${fixed?"lixeira-tab":""} ${activeCol===col.id?"on":""}" data-col="${esc(col.id)}" title="${fixed?"Toque para abrir · pasta fixa, sempre a última":"Toque para abrir · toque e segure para opções/arrastar a pasta"}"><span class="tabname">${esc(col.title)}</span> <b>${n}</b></button>`}).join("")
+  ;
+ $("#board").innerHTML=state.columns.map(col=>{
+   /* ordem manual: a ordem das notas na pasta é a ordem em state.cards */
+   const list=state.cards.filter(c=>c.col===col.id&&visible(c));
+   if(searching&&!list.length)return""; /* busca não mostra pasta vazia */
+   const show=searching||window.innerWidth>=900||activeCol===col.id;
+   if(!show)return"";
+   const fixed=isFixedCol(col.id);
+   const trashCount=fixed?state.cards.filter(c=>c.col==="lixeira").length:0;
+   return`<div class="column ${fixed?"lixeira-col":""}" data-colwrap="${esc(col.id)}">
+    <div class="colhead">
+     ${fixed?`<span class="colfixed" title="Pasta fixa: sempre a última">📌</span>`
+       :`<span class="colhandle" data-colhandle="${esc(col.id)}" title="Arraste para mudar a ordem da pasta">⠿</span>`}
+     <span class="colname${fixed?" fixed":""}"${fixed?' title="Pasta fixa: sempre a última"':""}>${esc(col.title)}</span>
+     <span class="count">${list.length}</span><span class="sp"></span>
+     ${fixed?"":`<button class="colplus" data-new="${esc(col.id)}" title="Nova nota em ${esc(col.title)}">+</button><button class="colplus" data-colopts="${esc(col.id)}" title="Opções da pasta ${esc(col.title)} (renomear/excluir)">⋯</button>`}
+    </div>
+    ${fixed&&trashCount?`<div class="trashbar"><button class="btn danger small" data-emptytrash="1">Esvaziar lixeira (${trashCount})</button></div>`:""}
+    <div class="cards" data-cards="${esc(col.id)}">${list.length?list.map(cardHtml).join(""):`<div class="empty">${fixed?"Lixeira vazia.":searching?"Nada aqui para essa busca.":"Nada aqui.<br>Toque no + para criar uma nota ou arraste uma para cá."}</div>`}</div></div>`;
+ }).join("")||`<div class="empty">Nenhuma nota encontrada${queryCat?' na categoria “'+esc(queryCat)+'”':""}${query?' para “'+esc(query)+'”':""}.</div>`;
+ bindBoard();
+}
+function cardHtml(c){
+ const prev=strip(c.note);
+ const rec={uteis:"Dias úteis",diaria:"Diária",semanal:"Semanal",mensal:"Mensal"}[c.rec];
+ const over=c.due&&c.due<todayStr()&&c.col!=="lixeira";
+ const ci=state.columns.findIndex(x=>x.id===c.col);
+ const leftOff=ci<=0,rightOff=ci<0||ci>=state.columns.length-1;
+ return`<article class="card" data-id="${c.id}" title="Toque para abrir a nota · arraste para mover (no celular, toque e segure)">
+  <div class="cardtools"><button class="cardnote" data-ficha="${esc(c.id)}" title="Abrir a ficha (detalhes)" aria-label="Abrir a ficha de ${esc(c.title||"nota sem título")}">Ficha</button></div>
+  <h3>${esc(c.title||"Sem título")}</h3>${prev?`<div class="preview">${esc(prev)}</div>`:""}
+  <div class="tagsrow">
+   <button class="movearrow ${leftOff?"off":""}" data-move="-1" data-card="${esc(c.id)}" title="Mover para a pasta anterior" aria-label="Mover ${esc(c.title||"nota")} para a pasta anterior" ${leftOff?"disabled":""}>‹</button>
+   <div class="tags">
+   ${c.due?`<span class="tag ${over?"over":c.due===todayStr()?"today":""}">🔔 ${esc(dueLabel(c))}</span>`:""}
+   ${c.cat?`<span class="tag cat" title="${esc(c.cat)}">${esc(c.cat)}</span>`:""}
+   ${rec?`<span class="tag">↻ ${rec}</span>`:""}
+   </div>
+   <button class="movearrow ${rightOff?"off":""}" data-move="1" data-card="${esc(c.id)}" title="Mover para a próxima pasta" aria-label="Mover ${esc(c.title||"nota")} para a próxima pasta" ${rightOff?"disabled":""}>›</button>
+  </div></article>`;
+}
+function bindBoard(){
+ document.querySelectorAll("[data-col]").forEach(b=>{
+  if(!isFixedCol(b.dataset.col))
+   b.addEventListener("pointerdown",e=>startDrag(e,"tabcol",b.dataset.col,b));
+  b.onclick=()=>{
+   if(Date.now()<suppressClickUntil)return;
+   if(b.dataset.col!==activeCol){activeCol=b.dataset.col;render()}
+   /* aba já ativa: nada acontece (renomear só pelo ⋯ ou toque longo) */
+  };
+ });
+ document.querySelectorAll("[data-move]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();moveCard(b.dataset.card,+b.dataset.move)};
+ });
+ document.querySelectorAll("[data-col]").forEach(b=>{
+  if(isFixedCol(b.dataset.col))return;
+  let lp=null;
+  b.addEventListener("pointerdown",()=>{clearTimeout(lp);
+   lp=setTimeout(()=>{suppressClickUntil=Date.now()+700;openColumnOptions(b.dataset.col)},650)});
+  ["pointerup","pointercancel","pointermove"].forEach(ev=>
+   b.addEventListener(ev,()=>clearTimeout(lp)));
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+ });
+ document.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>createNote(b.dataset.new));
+ document.querySelectorAll("[data-emptytrash]").forEach(b=>b.onclick=()=>emptyTrash());
+ document.querySelectorAll("[data-colopts]").forEach(b=>b.onclick=e=>{e.stopPropagation();openColumnOptions(b.dataset.colopts)});
+ document.querySelectorAll("[data-colhandle]").forEach(el=>
+  el.addEventListener("pointerdown",e=>
+   startDrag(e,"col",el.dataset.colhandle,el.closest("[data-colwrap]"))));
+ document.querySelectorAll(".card").forEach(el=>{
+  el.addEventListener("pointerdown",e=>startDrag(e,"card",el.dataset.id,el));
+  el.onclick=()=>{if(Date.now()<suppressClickUntil)return;openNote(el.dataset.id,null)};
+ });
+ document.querySelectorAll("[data-ficha]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();
+   if(Date.now()<suppressClickUntil)return;openDetails(b.dataset.ficha)};
+ });
+}
+function moveCard(id,dir){
+ const c=byId(id);if(!c)return;
+ const ci=state.columns.findIndex(x=>x.id===c.col);
+ const target=state.columns[ci+dir];if(!target)return;
+ state.cards=state.cards.filter(x=>x.id!==id);
+ c.col=target.id;
+ let at=state.cards.length;
+ for(let i=state.cards.length-1;i>=0;i--)
+  if(state.cards[i].col===target.id){at=i+1;break}
+ state.cards.splice(at,0,c);
+ if(window.innerWidth<900)activeCol=target.id; // no celular a tela acompanha
+ persist();render();
+}
+function openColumnOptions(id){
+ const col=state.columns.find(c=>c.id===id);if(!col)return;
+ if(isFixedCol(id)){toast("A Lixeira é fixa: não pode ser renomeada nem excluída.");return}
+ const n=state.cards.filter(c=>c.col===id).length;
+ sheet.innerHTML=`<button class="x" onclick="closeSheet()">✕</button>
+  <h2>Pasta “${esc(col.title)}”</h2>
+  <p class="hint">${n} ${n===1?"nota":"notas"} nesta pasta.</p>
+  <div class="row">
+   <button class="btn gold small" id="co-rename">✎ Renomear</button>
+   <button class="btn danger small" id="co-del">Excluir pasta</button>
+  </div>`;
+ showSheet();
+ $("#co-rename").onclick=()=>startRename(id);
+ $("#co-del").onclick=()=>{closeSheet();deleteColumn(id)};
+}
+function createColumn(){
+ const name=(prompt("Nome da nova pasta:","Nova pasta")||"").trim();
+ if(!name)return;
+ if(state.columns.some(c=>norm(c.title)===norm(name))){
+  toast("Já existe uma pasta com esse nome.");return}
+ const col={id:uid(),title:name};
+ const at=state.columns.findIndex(c=>c.id==="lixeira");
+ if(at>=0)state.columns.splice(at,0,col);else state.columns.push(col);
+ activeCol=col.id;persist();render();
+ toast("Pasta “"+name+"” criada ✓ Toque e segure na aba para arrastar ou ver opções.");
+ requestAnimationFrame(()=>{
+  const b=$("#board"),t=$("#tabs");
+  if(b)b.scrollLeft=b.scrollWidth;if(t)t.scrollLeft=t.scrollWidth});
+}
+function deleteColumn(id){
+ const col=state.columns.find(c=>c.id===id);if(!col)return;
+ if(isFixedCol(id)){toast("A Lixeira é fixa: não pode ser excluída.");return}
+ if(state.columns.filter(c=>!isFixedCol(c.id)).length<=1){
+  toast("O Notandro precisa de pelo menos uma pasta além da Lixeira.");return}
+ const n=state.cards.filter(c=>c.col===id).length;
+ if(!confirm("Excluir a pasta “"+col.title+"”?\n\n"+
+   (n===0?"Ela está vazia: nenhuma nota será apagada.":
+    n+(n===1?" nota vai para a Lixeira.":" notas vão para a Lixeira."))))return;
+ const bak=JSON.stringify({columns:state.columns,cards:state.cards,activeCol});
+ state.columns=state.columns.filter(c=>c.id!==id);
+ state.cards.forEach(c=>{if(c.col===id)c.col="lixeira"});
+ if(activeCol===id)activeCol=state.columns[0].id;
+ persist();render();
+ toast("Pasta “"+col.title+"” excluída.",()=>{
+  const d=JSON.parse(bak);state.columns=d.columns;state.cards=d.cards;
+  activeCol=d.activeCol;normalizeState();persist();render()});
+}
+function startRename(colId){
+ const col=state.columns.find(c=>c.id===colId);
+ if(isFixedCol(colId)){toast("A Lixeira é fixa: o nome não muda.");return}
+ if(!col)return;
+ const old=col.title;
+ /* Renomear numa caixinha própria (sheet), nunca com <input> dentro do
+    botão da aba: input dentro de <button> é inválido e o blur fechava
+    o campo na hora (bug já corrigido antes). */
+ sheet.innerHTML=`<button class="x" onclick="closeSheet()">✕</button>
+  <h2>Renomear pasta</h2>
+  <label class="f" for="rn-name">Novo nome</label>
+  <input class="t" id="rn-name" value="${esc(old)}" aria-label="Novo nome da pasta" autocomplete="off">
+  <div class="row" style="margin-top:14px">
+   <button class="btn gold small" id="rn-save">Salvar</button>
+   <button class="btn small" id="rn-cancel">Cancelar</button>
+  </div>`;
+ showSheet();
+ const inp=$("#rn-name");
+ const save=()=>{
+  const name=inp.value.trim();
+  if(!name){toast("O nome da pasta não pode ficar em branco.");inp.focus();return}
+  if(name!==old&&state.columns.some(c=>c.id!==colId&&norm(c.title)===norm(name))){
+   toast("Já existe uma pasta com esse nome.");inp.focus();inp.select();return}
+  col.title=name;persist();render();closeSheet();
+  toast("Pasta renomeada para “"+name+"” ✓")};
+ $("#rn-save").onclick=save;
+ $("#rn-cancel").onclick=()=>closeSheet();
+ inp.addEventListener("keydown",e=>{e.stopPropagation();
+  if(e.key==="Enter"){e.preventDefault();save()}
+  else if(e.key==="Escape")closeSheet()});
+ requestAnimationFrame(()=>setTimeout(()=>{inp.focus();inp.select()},60));
+}
+/* ===== Apagar: sempre para a Lixeira, sem perguntar ===== */
+function deleteCard(c){
+ if(!c)return;
+ const idx=state.cards.findIndex(x=>x.id===c.id);
+ if(c.col==="lixeira"){
+  if(!confirm("Excluir esta nota para sempre? Não dá para recuperar depois que o aviso sumir."))return false;
+  const bak=JSON.stringify(c);
+  state.cards=state.cards.filter(x=>x.id!==c.id);persist();render();
+  toast("Nota excluída para sempre.",()=>{
+   state.cards.splice(Math.min(idx,state.cards.length),0,JSON.parse(bak));persist();render()});
+  return true;
+ }
+ const from=c.col;
+ state.cards=state.cards.filter(x=>x.id!==c.id);
+ c.col="lixeira";state.cards.push(c);persist();render();
+ toast("Nota movida para a Lixeira.",()=>{
+  state.cards=state.cards.filter(x=>x.id!==c.id);
+  c.col=from;state.cards.splice(Math.min(idx,state.cards.length),0,c);
+  persist();render()});
+ return true;
+}
+function emptyTrash(){
+ const trash=state.cards.filter(c=>c.col==="lixeira");
+ if(!trash.length){toast("A Lixeira já está vazia.");return}
+ if(!confirm("Esvaziar a Lixeira? "+trash.length+(trash.length===1?" nota será excluída":" notas serão excluídas")+" para sempre."))return;
+ const bak=JSON.stringify(state.cards);
+ state.cards=state.cards.filter(c=>c.col!=="lixeira");persist();render();
+ toast("Lixeira esvaziada.",()=>{state.cards=JSON.parse(bak);persist();render()});
+}
+function createNote(col){
+ const target=col&&col!=="lixeira"?col:(activeCol!=="lixeira"?activeCol:"gerais");
+ const c={id:uid(),title:"",note:"",col:target,due:"",time:"",rec:"",cat:"",created:Date.now()};
+ state.cards.unshift(c);activeCol=target;persist();render();
+ openNote(c.id,null,{isNew:true});
+}
+/* ===== Arrastar notas e pastas (mouse e toque) =====
+   Mouse: arrasta direto. Toque: toque longo (para não brigar com a
+   rolagem) ou arrastar pela alça ⠿. No celular, segurar o nota
+   sobre outra aba troca para aquela pasta.                        */
+let drag=null,suppressClickUntil=0;
+const dropInd=document.createElement("div");dropInd.id="dropind";
+document.body.appendChild(dropInd);
+function hideDrop(){dropInd.style.display="none";
+ document.querySelectorAll(".dropinto").forEach(e=>e.classList.remove("dropinto"))}
+function showDropH(left,width,top){dropInd.className="";
+ dropInd.style.display="block";dropInd.style.left=left+"px";
+ dropInd.style.width=width+"px";dropInd.style.top=top+"px";dropInd.style.height="5px"}
+function preventTouch(e){if(drag&&drag.active)e.preventDefault()}
+document.addEventListener("contextmenu",e=>{if(drag)e.preventDefault()});
+function startDrag(e,kind,id,el){
+ if(drag||(e.button!==undefined&&e.button!==0))return;
+ if(e.target.closest(".renameinput,.colplus,.cardnote,.movearrow"))return;
+ if((kind==="col"||kind==="tabcol")&&isFixedCol(id))return;
+ drag={kind,id,el,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
+  x:e.clientX,y:e.clientY,active:false,touch:e.pointerType!=="mouse",
+  viaGrip:!!e.target.closest(".colhandle"),
+  timer:null,scrollTimer:null,target:null,tabTimer:null,tabHover:null,ghost:null};
+ if(drag.touch&&!drag.viaGrip)
+  drag.timer=setTimeout(()=>{if(drag&&!drag.active)activateDrag()},380);
+ window.addEventListener("pointermove",onDragMove,{passive:false});
+ window.addEventListener("pointerup",onDragEnd);
+ window.addEventListener("pointercancel",onDragCancel);
+}
+function activateDrag(){
+ if(!drag||drag.active)return;
+ drag.active=true;suppressClickUntil=Date.now()+700;
+ const r=drag.el.getBoundingClientRect();
+ const ghost=drag.el.cloneNode(true);
+ ghost.classList.add("dragghost");ghost.classList.remove("dragsrc","on");
+ ghost.style.width=r.width+"px";ghost.style.left=r.left+"px";ghost.style.top=r.top+"px";
+ if(drag.kind==="col"){ghost.style.height=Math.min(r.height,innerHeight*.72)+"px";
+  ghost.style.overflow="hidden";ghost.style.background="var(--bg)";ghost.style.borderRadius="18px"}
+ document.body.appendChild(ghost);drag.ghost=ghost;
+ drag.offX=drag.x-r.left;drag.offY=Math.min(drag.y-r.top,90);
+ drag.el.classList.add("dragsrc");document.body.classList.add("dragging");
+ window.addEventListener("touchmove",preventTouch,{passive:false});
+ if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
+ drag.scrollTimer=setInterval(()=>{if(drag&&drag.active){
+  autoScroll(drag.x,drag.y);updateDrop(drag.x,drag.y)}},60);
+ updateDrop(drag.x,drag.y);
+}
+function autoScroll(x,y){
+ if(y<72)window.scrollBy(0,-14);
+ else if(y>innerHeight-72)window.scrollBy(0,14);
+ const b=$("#board"),t=$("#tabs");
+ if(b&&x<56)b.scrollLeft-=16;else if(b&&x>innerWidth-56)b.scrollLeft+=16;
+ if(t&&x<56)t.scrollLeft-=12;else if(t&&x>innerWidth-56)t.scrollLeft+=12;
+}
+
+function updateDrop(x,y){
+ hideDrop();if(!drag)return;drag.target=null;
+ const el=document.elementFromPoint(x,y);if(!el)return;
+ if(drag.kind==="card"){
+  const tab=el.closest(".tab[data-col]");
+  if(tab){
+   tab.classList.add("dropinto");
+   drag.target={col:tab.dataset.col,before:null};
+   if(innerWidth<900&&tab.dataset.col!==activeCol){
+    if(drag.tabHover!==tab.dataset.col){
+     clearTimeout(drag.tabTimer);drag.tabHover=tab.dataset.col;
+     drag.tabTimer=setTimeout(()=>{if(drag&&drag.active){
+      activeCol=drag.tabHover;render();
+      const src=document.querySelector('.card[data-id="'+CSS.escape(drag.id)+'"]');
+      if(src){drag.el=src;src.classList.add("dragsrc")}
+      updateDrop(drag.x,drag.y)}},550)}
+   }else{clearTimeout(drag.tabTimer);drag.tabHover=null}
+   return;
+  }
+  clearTimeout(drag.tabTimer);drag.tabHover=null;
+  const cardEl=el.closest(".card[data-id]");
+  if(cardEl&&cardEl.dataset.id!==drag.id){
+   const wrap=cardEl.closest("[data-cards]");if(!wrap)return;
+   const r=cardEl.getBoundingClientRect();let beforeId,lineY;
+   if(y<r.top+r.height/2){beforeId=cardEl.dataset.id;lineY=r.top-7}
+   else{
+    const sibs=[...wrap.querySelectorAll(".card[data-id]")];
+    const nxt=sibs.slice(sibs.indexOf(cardEl)+1).find(n=>n.dataset.id!==drag.id);
+    beforeId=nxt?nxt.dataset.id:null;lineY=r.bottom+2}
+   const wr=wrap.getBoundingClientRect();
+   showDropH(wr.left,wr.width,lineY);
+   drag.target={col:wrap.dataset.cards,before:beforeId};return;
+  }
+  const wrap=el.closest("[data-cards]");
+  if(wrap){
+   const cards=[...wrap.querySelectorAll(".card[data-id]")]
+    .filter(n=>n.dataset.id!==drag.id);
+   if(!cards.length){wrap.classList.add("dropinto");
+    drag.target={col:wrap.dataset.cards,before:null};return}
+   const last=cards[cards.length-1].getBoundingClientRect();
+   if(y>last.bottom){const wr=wrap.getBoundingClientRect();
+    showDropH(wr.left,wr.width,last.bottom+2);
+    drag.target={col:wrap.dataset.cards,before:null}}
+   return;
+  }
+  const colWrap=el.closest("[data-colwrap]");
+  if(colWrap){drag.target={col:colWrap.dataset.colwrap,before:null};
+   const w=colWrap.querySelector("[data-cards]");
+   if(w)w.classList.add("dropinto")}
+  return;
+ }
+ /* reordenar pastas */
+ const isTab=drag.kind==="tabcol";
+ const tEl=isTab?el.closest(".tab[data-col]"):el.closest("[data-colwrap]");
+ if(!tEl)return;
+ const tid=isTab?tEl.dataset.col:tEl.dataset.colwrap;
+ if(tid===drag.id)return;
+ const r=tEl.getBoundingClientRect();let beforeId,lineX;
+ if(isFixedCol(tid)){beforeId="lixeira";lineX=(document.querySelector('[data-colwrap="lixeira"],.tab[data-col="lixeira"]')||tEl).getBoundingClientRect().left-7}
+ else if(x<r.left+r.width/2){beforeId=tid;lineX=r.left-7}
+ else{
+  const ids=state.columns.map(c=>c.id);
+  beforeId=ids.slice(ids.indexOf(tid)+1).find(id=>id!==drag.id&&!isFixedCol(id))||"lixeira";
+  lineX=r.right+2}
+ dropInd.className="vert";dropInd.style.display="block";
+ dropInd.style.left=lineX+"px";dropInd.style.top=r.top+"px";
+ dropInd.style.width="5px";dropInd.style.height=r.height+"px";
+ drag.target={before:beforeId};
+}
+
+function onDragMove(e){
+ if(!drag||e.pointerId!==drag.pointerId)return;
+ drag.x=e.clientX;drag.y=e.clientY;
+ if(!drag.active){
+  const d=Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY);
+  if(drag.touch&&!drag.viaGrip){if(d>12)cleanupDrag();return}
+  if(d>6)activateDrag();else return;
+ }
+ e.preventDefault();
+ drag.ghost.style.left=(e.clientX-drag.offX)+"px";
+ drag.ghost.style.top=(e.clientY-drag.offY)+"px";
+ autoScroll(e.clientX,e.clientY);
+ updateDrop(e.clientX,e.clientY);
+}
+function commitDrag(){
+ if(!drag||!drag.target)return;
+ if(drag.kind==="card"){
+  const c=byId(drag.id);if(!c)return;
+  const from=c.col;
+  state.cards=state.cards.filter(x=>x.id!==c.id);
+  c.col=drag.target.col;
+  if(drag.target.before){
+   const i=state.cards.findIndex(x=>x.id===drag.target.before);
+   if(i>=0)state.cards.splice(i,0,c);else state.cards.push(c);
+  }else{
+   let last=-1;state.cards.forEach((x,i)=>{if(x.col===c.col)last=i});
+   if(last>=0)state.cards.splice(last+1,0,c);else state.cards.push(c);
+  }
+  if(innerWidth<900)activeCol=c.col;
+  persist();render();
+  if(from!==c.col)toast("Nota movida para “"+colLabel(c.col)+"” ✓");
+ }else{
+  const col=state.columns.find(c=>c.id===drag.id);if(!col||isFixedCol(col.id))return;
+  state.columns=state.columns.filter(c=>c.id!==col.id);
+  if(drag.target.before){
+   const i=state.columns.findIndex(c=>c.id===drag.target.before);
+   if(i>=0)state.columns.splice(i,0,col);else state.columns.push(col);
+  }else state.columns.push(col);
+  pinLixeira(state); // Lixeira sempre a última
+  persist();render();
+ }
+}
+function cleanupDrag(){
+ if(!drag)return;
+ clearTimeout(drag.timer);clearTimeout(drag.tabTimer);
+ clearInterval(drag.scrollTimer);
+ if(drag.ghost)drag.ghost.remove();
+ if(drag.el)drag.el.classList.remove("dragsrc");
+ document.body.classList.remove("dragging");
+ window.removeEventListener("pointermove",onDragMove);
+ window.removeEventListener("pointerup",onDragEnd);
+ window.removeEventListener("pointercancel",onDragCancel);
+ window.removeEventListener("touchmove",preventTouch);
+ hideDrop();drag=null;
+}
+function onDragEnd(e){
+ if(!drag||e.pointerId!==drag.pointerId)return;
+ if(drag.active){e.preventDefault();suppressClickUntil=Date.now()+500;commitDrag()}
+ cleanupDrag();
+}
+function onDragCancel(e){
+ if(drag&&e.pointerId===drag.pointerId)cleanupDrag();
+}
+const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function advanceDate(dateStr,rec){
+ const d=new Date(dateStr+"T12:00:00");
+ if(rec==="uteis"){do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6)}
+ else if(rec==="diaria")d.setDate(d.getDate()+1);
+ else if(rec==="semanal")d.setDate(d.getDate()+7);
+ else if(rec==="mensal"){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);
+  const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last))}
+ return isoOf(d);
+}
+function nextDue(c){return advanceDate(c.due||todayStr(),c.rec)}
+let toastTimer=null;
+function toast(msg,undoFn){
+ $("#toastmsg").textContent=msg;
+ const b=$("#toastbtn");b.hidden=!undoFn;
+ b.onclick=()=>{if(undoFn)undoFn();hideToast()};
+ $("#toast").classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,undoFn?10000:4200);
+}
+function hideToast(){$("#toast").classList.remove("show")}
+</script>
+<script>
+const ov=$("#ov"),sheet=$("#sheet");
+
+/* Botão voltar do Android fecha a camada aberta, não o app */
+const kbStack=[];
+function kbPush(layer){if(kbStack[kbStack.length-1]===layer)return;kbStack.push(layer);history.pushState({kb:layer},"")}
+function kbClose(layer,fn){if(kbStack[kbStack.length-1]===layer){kbPending=fn;history.back()}else fn()}
+let kbPending=null;
+window.addEventListener("popstate",()=>{
+ const layer=kbStack.pop();
+ if(kbPending){const f=kbPending;kbPending=null;f();return}
+ if(layer==="img")$("#imgview").classList.remove("open");
+ else if(layer==="note")closeNoteNow();
+ else if(layer==="sheet")ov.classList.remove("open","above");
+});
+function closeNoteNow(){clearTimeout(saveTimer);saveNote();
+ if(noteCard&&pendingNewNote&&!noteCard.title&&!strip(noteCard.note)&&!/<img/i.test(noteCard.note||"")){
+  state.cards=state.cards.filter(x=>x.id!==noteCard.id);persist();render()}
+ pendingNewNote=false;noteDirty=false;
+ $("#noteview").classList.remove("open");$("#noteview").classList.remove("full");
+ const back=noteBack;noteCard=null;noteBack=null;if(back)back()}
+function closeSheet(){kbClose("sheet",()=>{ov.classList.remove("open","above");sheetDirty=false})}
+/* Abrir folha (diálogo) sempre por aqui. No mobile, a barra de
+   formatação dispara um clique sintético no pointerup que abre a
+   folha; logo em seguida chega o clique real do toque e, com o
+   overlay já cobrindo a tela, ele cai no fundo (backdrop) — era isso
+   que fazia o diálogo de hiperlink piscar e fechar na hora. O mesmo
+   risco existia no toque longo que abre as opções da pasta.
+   Proteção: o fundo só fecha se o toque COMEÇOU nele (pointerdown no
+   próprio backdrop) e se a folha já está aberta há mais de 500ms. */
+let sheetOpenedAt=0,ovDownOnBackdrop=false;
+function showSheet(above){
+ ov.classList.add("open");ov.classList.toggle("above",!!above);
+ sheetOpenedAt=Date.now();ovDownOnBackdrop=false;kbPush("sheet");
+}
+window.addEventListener("beforeunload",e=>{
+ if(pendingNewNote||noteDirty||sheetDirty){e.preventDefault();e.returnValue=""}
+});
+ov.addEventListener("pointerdown",e=>{ovDownOnBackdrop=(e.target===ov)});
+ov.addEventListener("click",e=>{
+ if(e.target!==ov)return;
+ if(!ovDownOnBackdrop)return;            /* clique do toque que abriu: ignora */
+ if(Date.now()-sheetOpenedAt<500)return; /* acabou de abrir: ignora */
+ closeSheet();
+});
+const colLabel=v=>(state.columns.find(x=>x.id===v)||{}).title||v;
+const recLabel=r=>({uteis:"Dias úteis",diaria:"Diária",semanal:"Semanal",mensal:"Mensal"}[r]||"Não repete");
+
+function openDetails(id){
+ const c=byId(id);if(!c)return;
+ const prev=strip(c.note),inTrash=c.col==="lixeira";
+ sheet.innerHTML=`<button class="x" onclick="closeSheet()">✕</button>
+  <h2>${esc(c.title||"Sem título")}</h2>
+  ${prev?`<div class="noteprev">${esc(prev.slice(0,600))}${prev.length>600?"…":""}</div>`:`<p class="hint">Nota em branco.</p>`}
+  <div class="noteline">
+   <button class="noteicon" id="d-note" title="Abrir nota">🗒</button>
+   <span class="notelabel">Abrir nota</span></div>
+  <div class="meta">
+   Pasta: <b>${colLabel(c.col)}</b><br>
+   Lembrete: <b>${c.due?"🔔 "+esc(dueLabel(c)):"—"}</b><br>
+   Recorrência: <b>${recLabel(c.rec)}</b><br>
+   Categoria: <b>${esc(c.cat||"—")}</b><br>
+   Criada em: ${new Date(c.created).toLocaleString("pt-BR")}
+  </div>
+  <div class="row">
+   <button class="btn gold small" id="d-edit">✎ Editar ficha</button>
+   ${inTrash?`<button class="btn small" id="d-restore">Tirar da Lixeira</button>`:""}
+   <button class="btn danger small" id="d-del">${inTrash?"Excluir para sempre":"Apagar nota"}</button>
+  </div>`;
+ showSheet();sheetDirty=false;
+ $("#d-note").onclick=()=>openNote(id,()=>openDetails(id));
+ $("#d-edit").onclick=()=>openEditor(id);
+ const rst=$("#d-restore");
+ if(rst)rst.onclick=()=>{
+  const dest=(state.columns.find(x=>!isFixedCol(x.id))||{}).id||"gerais";
+  c.col=dest;activeCol=dest;persist();render();closeSheet();
+  toast("Nota tirada da Lixeira, em “"+colLabel(dest)+"” ✓")};
+ $("#d-del").onclick=()=>{if(deleteCard(c))closeSheet()};
+}
+function openEditor(id){
+ const c=byId(id);if(!c)return;
+ const fields=`
+  <div class="grid2">
+   <div><label class="f">Pasta</label><select class="t" id="e-col">
+    ${state.columns.map(col=>`<option value="${esc(col.id)}" ${c.col===col.id?"selected":""}>${esc(col.title)}</option>`).join("")}</select></div>
+   <div><label class="f">Categoria</label><input class="t" id="e-cat" value="${esc(c.cat||"")}" placeholder="Ex.: Finanças, Compras, Projetos" list="catlist">
+    <datalist id="catlist">${[...new Set(state.cards.map(x=>(x.cat||"").trim()).filter(Boolean))].map(cat=>`<option value="${esc(cat)}">`).join("")}</datalist></div>
+   <div><label class="f">🔔 Lembrete (data)</label><input class="t" type="date" id="e-due" value="${esc(c.due||"")}"></div>
+   <div><label class="f">Hora do lembrete</label><input class="t" type="time" id="e-time" value="${esc(c.time||"")}"></div>
+   <div><label class="f">Recorrência do lembrete</label><select class="t" id="e-rec">
+    <option value="">Não repete</option>
+    ${[["uteis","Dias úteis"],["diaria","Diária"],["semanal","Semanal"],["mensal","Mensal"]].map(([v,l])=>`<option value="${v}" ${c.rec===v?"selected":""}>${l}</option>`).join("")}</select></div>
+  </div>
+  <p class="hint">🔔 Na hora do lembrete, com o Notandro aberto, toca um sino, aparece um aviso e a aba do navegador pisca. Sem hora, fica às 09:00. Notas na Lixeira não disparam lembrete.</p>`;
+ const prev=strip(c.note);
+ sheet.innerHTML=`<div class="edithead">
+  <h2>Editar ficha</h2>
+  <button class="btn gold" id="e-save">Salvar</button>
+  <button class="btn ghost" id="e-cancel">Cancelar</button>
+  <button class="btn danger" id="e-del">Apagar</button>
+ </div>
+  <label class="f">Título</label>
+  <input class="t" id="e-title" value="${esc(c.title)}" placeholder="Título da nota">
+  <div class="noteline">
+   <button class="noteicon" id="e-note" title="Abrir nota em tela cheia">🗒</button>
+   <span class="notelabel">Abrir nota</span></div>
+  ${prev?`<p class="hint">${esc(prev.slice(0,90))}</p>`:""}
+  ${fields}`;
+ showSheet();sheetDirty=false;
+ sheet.querySelectorAll("input,select").forEach(el=>{
+  el.addEventListener("input",()=>sheetDirty=true);
+  el.addEventListener("change",()=>sheetDirty=true)});
+ $("#e-cancel").onclick=()=>{sheetDirty=false;closeSheet()};
+ $("#e-note").onclick=()=>{c.title=$("#e-title").value.trim()||c.title;sheetDirty=false;openNote(c.id,()=>openEditor(c.id))};
+ $("#e-save").onclick=()=>{
+  const title=$("#e-title").value.trim();
+  const due=$("#e-due").value;
+  Object.assign(c,{title,col:$("#e-col").value,due,
+   time:due?($("#e-time").value||"09:00"):"",rec:due?$("#e-rec").value:"",
+   cat:$("#e-cat").value.trim()});
+  if(due)c.recDay=+due.slice(8,10);else delete c.recDay;
+  activeCol=c.col;sheetDirty=false;persist();render();closeSheet();toast("Ficha salva ✓");
+ };
+ $("#e-del").onclick=()=>{sheetDirty=false;if(deleteCard(c))closeSheet()};
+}
+</script>
+<script>
+let noteCard=null,noteBack=null,noteEditable=false,saveTimer=null,savedRange=null,savedCaret=null,linkSnapshot=null;
+let noteDirty=false,pendingNewNote=false,sheetDirty=false;
+const nc=$("#notecontent");
+function linkify(el){
+ // transforma URLs em texto puro em links clicáveis (só na leitura)
+ const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+ nodes.forEach(n=>{
+  if(n.parentElement.closest("a"))return;
+  const m=n.textContent.match(/https?:\/\/[^\s<]+/);if(!m)return;
+  const parts=n.textContent.split(/(https?:\/\/[^\s<]+)/g),frag=document.createDocumentFragment();
+  parts.forEach(p=>{if(/^https?:\/\//.test(p)){const a=document.createElement("a");
+    a.href=p;a.target="_blank";a.rel="noopener";a.textContent=p;frag.appendChild(a)}
+   else frag.appendChild(document.createTextNode(p))});
+  n.replaceWith(frag);
+ });
+}
+function openNote(id,back,opts){
+ noteCard=byId(id);if(!noteCard)return;noteBack=back||null;
+ pendingNewNote=!!(opts&&opts.isNew);noteDirty=pendingNewNote;
+ const nt=$("#notetitle");nt.textContent=noteCard.title||"";
+ nc.innerHTML=noteCard.note||"";noteUndoStack=[];noteRedoStack=[];
+ const has=strip(noteCard.note)||/<img/i.test(noteCard.note||"");
+ setEditable(pendingNewNote||!has);
+ $("#noteview").classList.remove("full");$("#fmtbar").classList.remove("open");$("#exportbar").classList.remove("open");
+ $("#saved").textContent="";
+ $("#noteview").classList.add("open");kbPush("note");
+ if(pendingNewNote)setTimeout(()=>nt.focus(),60);
+ else if(!has)setTimeout(()=>nc.focus(),60);
+}
+function setEditable(on){
+ noteEditable=on;nc.contentEditable=on?"true":"false";
+ $("#notetitle").contentEditable=on?"true":"false";
+ $("#nedit").classList.toggle("on",on);
+ $("#nedit").title=on?"Editando":"Editar nota";
+ if(on){undecorateLinks(nc)}
+ else{linkify(nc);decorateLinks(nc)}
+}
+/* Cards de link: só apresentação na leitura. O dado guardado continua
+   sendo o link; ao editar/salvar, o card volta a ser <a> comum. */
+function ytId(u){
+ const m=u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/i);
+ return m?m[1]:null;
+}
+function jwLabel(u){
+ try{
+  const url=new URL(u),host=url.hostname.replace(/^www\./,"");
+  const seg=url.pathname.split("/").filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
+  if(host==="wol.jw.org"){
+   const bi=seg.indexOf("b");
+   if(bi>=0&&/^\d+$/.test(seg[seg.length-2]||"")&&/^\d+$/.test(seg[seg.length-1]||""))
+    return "Bíblia · livro "+seg[seg.length-2]+", capítulo "+seg[seg.length-1]+" — WOL";
+   return "Biblioteca Online (WOL)"+(seg.length?" · "+seg.slice(-2).join(" › "):"");
+  }
+  const readable=seg.filter(x=>!/^[a-z]{2}(-[a-z]{2})?$/i.test(x))
+   .map(x=>x.replace(/[-_]+/g," ").trim()).filter(Boolean);
+  if(readable.length)
+   return readable.slice(-2).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(" › ")+" — JW.ORG";
+  return "JW.ORG";
+ }catch(e){return "JW.ORG"}
+}
+function linkCardHtml(u,label){
+ let host=u;try{host=new URL(u).hostname.replace(/^www\./,"")}catch(e){}
+ /* Rótulo dado pelo usuário (ferramenta 🔗): vira o título do card,
+    com o endereço abaixo. Guardado em data-link-label para o card
+    se desfazer na edição sem perder o texto do link. */
+ const custom=(label||"").replace(/\s+/g," ").trim();
+ const hasLabel=custom&&custom!==u;
+ const labelAttr=hasLabel?` data-link-label="${esc(custom)}"`:"";
+ const yt=ytId(u);
+ if(yt)return `<a class="linkcard yt" data-linkcard="1"${labelAttr} href="${esc(u)}" target="_blank" rel="noopener">
+   <span class="lc-thumb"><img src="https://img.youtube.com/vi/${esc(yt)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.closest('.linkcard').classList.remove('yt');this.closest('.lc-thumb').remove()"><span class="lc-play">▶</span></span>
+   <span class="lc-foot"><span class="lc-ico ytico">▶</span><span class="lc-body">
+   <span class="lc-title">${esc(hasLabel?custom:"Vídeo no YouTube")}</span><span class="lc-url">${esc(u)}</span></span></span></a>`;
+ if(/(^|\.)jw\.org$/i.test(host))
+  return `<a class="linkcard" data-linkcard="1"${labelAttr} href="${esc(u)}" target="_blank" rel="noopener">
+   <span class="lc-ico jw">JW</span><span class="lc-body">
+   <span class="lc-title">${esc(hasLabel?custom:jwLabel(u))}</span><span class="lc-url">${esc(u)}</span></span></a>`;
+ const ico=/instagram\.com$/i.test(host)?"◎":"🔗";
+ return `<a class="linkcard" data-linkcard="1"${labelAttr} href="${esc(u)}" target="_blank" rel="noopener">
+  <span class="lc-ico">${ico}</span><span class="lc-body">
+  <span class="lc-title">${esc(hasLabel?custom:host)}</span><span class="lc-url">${esc(u)}</span></span></a>`;
+}
+/* Link sozinho num bloco: exatamente um <a http(s)> e nenhum texto
+   fora dele (espaços/<br> não contam), qualquer que seja o texto
+   visível do link — URL colada ou rótulo da ferramenta 🔗. Link no
+   meio de um texto não vira card. */
+function soleLinkIn(block){
+ if(block.querySelector(".linkcard,img,input,table,ul,ol"))return null;
+ const anchors=block.querySelectorAll("a[href]");
+ if(anchors.length!==1)return null;
+ const a=anchors[0],href=a.getAttribute("href")||"";
+ if(!/^https?:\/\//i.test(href))return null;
+ const norm=t=>t.replace(/\s+/g," ").trim();
+ const label=norm(a.textContent);
+ if(!label||norm(block.textContent)!==label)return null;
+ return{href,label};
+}
+function decorateLinks(el){
+ let decorated=false;
+ el.querySelectorAll("p,div,li").forEach(p=>{
+  /* só o bloco mais interno: um <div> em volta de um <p> não duplica */
+  if(p.querySelector("p,div,li"))return;
+  const sole=soleLinkIn(p);
+  if(!sole)return;
+  p.innerHTML=linkCardHtml(sole.href,sole.label);decorated=true;
+ });
+ if(decorated)return;
+ /* nota inteira é só o link, sem parágrafo em volta */
+ const rootText=el.textContent.trim();
+ if(/^https?:\/\/[^\s]+$/.test(rootText)&&!el.querySelector("p,div,li,table,img")){
+  el.innerHTML="<p>"+linkCardHtml(rootText)+"</p>";return}
+ const sole=soleLinkIn(el);
+ if(sole&&!el.querySelector("p,div,li,table,img"))
+  el.innerHTML="<p>"+linkCardHtml(sole.href,sole.label)+"</p>";
+}
+function undecorateLinks(el){
+ el.querySelectorAll("[data-linkcard]").forEach(card=>{
+  const a=document.createElement("a");
+  a.href=card.getAttribute("href");a.target="_blank";a.rel="noopener";
+  a.textContent=card.getAttribute("data-link-label")||card.getAttribute("href");
+  card.replaceWith(a);
+ });
+}
+function cleanNoteHtml(){
+ const clone=nc.cloneNode(true);undecorateLinks(clone);return clone.innerHTML;
+}
+function saveNote(){
+ if(!noteCard)return;
+ noteCard.note=cleanNoteHtml();
+ noteCard.title=$("#notetitle").textContent.trim();
+ if(noteCard.title||strip(noteCard.note)||/<img/i.test(noteCard.note))pendingNewNote=false;
+ noteDirty=false;persist();render();
+ $("#saved").textContent="Salvo ✓";
+ /* no celular o "Salvo ✓" é selinho flutuante: some sozinho p/ não cobrir o texto */
+ if(matchMedia("(max-width:640px)").matches)setTimeout(()=>{if($("#saved").textContent==="Salvo ✓")$("#saved").textContent=""},2500);
+}
+nc.addEventListener("input",()=>{noteDirty=true;noteRedoStack=[];
+ $("#saved").textContent="…";
+ clearTimeout(saveTimer);saveTimer=setTimeout(saveNote,500)});
+$("#notetitle").addEventListener("input",()=>{noteDirty=true;
+ $("#saved").textContent="…";
+ clearTimeout(saveTimer);saveTimer=setTimeout(saveNote,500)});
+$("#notetitle").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){e.preventDefault();nc.focus()}});
+document.addEventListener("keydown",e=>{
+ if(!noteEditable||!(e.ctrlKey||e.metaKey))return;
+ const k=String(e.key).toLowerCase();
+ if(k==="z"&&!e.shiftKey){e.preventDefault();$("#nundo").click()}
+ else if((k==="z"&&e.shiftKey)||k==="y"){e.preventDefault();$("#nredo").click()}
+});
+document.addEventListener("selectionchange",()=>{
+ const s=getSelection();
+ if(!s.rangeCount||!nc.contains(s.anchorNode))return;
+ if(!s.isCollapsed)savedRange=s.getRangeAt(0).cloneRange();
+ else savedCaret=s.getRangeAt(0).cloneRange();
+});
+/* Fotografa a seleção/cursor no instante em que o dedo toca no 🔗,
+   antes de qualquer perda de foco/seleção no mobile. */
+document.addEventListener("pointerdown",e=>{
+ if(!e.target.closest||!e.target.closest("#nlink"))return;
+ const s=getSelection();
+ let r=null;
+ if(s.rangeCount&&nc.contains(s.anchorNode))r=s.getRangeAt(0).cloneRange();
+ else if(savedRange&&!savedRange.collapsed)r=savedRange.cloneRange();
+ else if(savedCaret)r=savedCaret.cloneRange();
+ linkSnapshot={range:r,at:Date.now()};
+},true);
+$("#nback").onclick=()=>kbClose("note",closeNoteNow);
+$("#nficha").onclick=()=>{
+ if(!noteCard)return;const id=noteCard.id;noteBack=null;
+ kbClose("note",()=>{closeNoteNow();openDetails(id)})};
+$("#nedit").onclick=()=>{
+ if(noteEditable){clearTimeout(saveTimer);saveNote();setEditable(false);
+  /* sair da edição recolhe formatação e exportação */
+  $("#fmtbar").classList.remove("open");$("#exportbar").classList.remove("open");nc.blur()}
+ else{setEditable(true);nc.focus()}};
+
+$("#nfull").onclick=()=>{if(noteEditable){toast("Tela cheia é para leitura. Toque no lápis ✎ para sair da edição.");return}$("#noteview").classList.add("full")};
+$("#nfullout").onclick=()=>$("#noteview").classList.remove("full");
+$("#nfmt").onclick=()=>{
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ $("#fmtbar").classList.toggle("open")};
+$("#nexport").onclick=()=>{$("#exportbar").classList.toggle("open")};
+function downloadFile(name,blob){
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);
+}
+function noteFileName(ext){
+ const base=(noteCard&&noteCard.title||"nota").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"").replace(/[^\w-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"nota";
+ return base+"."+ext;
+}
+function notePlainText(){
+ const d=document.createElement("div");d.innerHTML=cleanNoteHtml();
+ d.querySelectorAll("br").forEach(br=>br.replaceWith("\n"));
+ d.querySelectorAll("p,div,li,tr").forEach(el=>el.append("\n"));
+ return ((noteCard.title||"Sem título")+"\n\n"+d.textContent)
+  .replace(/\n{3,}/g,"\n\n").trim()+"\n";
+}
+$("#exp-txt").onclick=()=>{if(!noteCard)return;saveNote();
+ downloadFile(noteFileName("txt"),new Blob([notePlainText()],{type:"text/plain;charset=utf-8"}));
+ toast("TXT exportado ✓")};
+/* RTF-CONVERTER-START */
+/* Conversor HTML -> RTF fiel à nota: lê tags (<b>, <i>...) E estilos
+   inline (span com font-weight/background/font-family/font-size...),
+   que é como o editor guarda boa parte da formatação. Imagens não são
+   embutidas: viram o marcador [imagem] no lugar. */
+function rtfEscText(t){
+ let out="";
+ for(const ch of String(t)){
+  const cp=ch.codePointAt(0);
+  if(ch==="\\")out+="\\\\";
+  else if(ch==="{")out+="\\{";
+  else if(ch==="}")out+="\\}";
+  else if(ch==="\n"||ch==="\r")out+=" ";
+  else if(ch==="\t")out+="\\tab ";
+  else if(cp<32)continue;
+  else if(cp<128)out+=ch;
+  else if(cp<=65535)out+="\\u"+(cp>32767?cp-65536:cp)+"?";
+  else{const s=ch.charCodeAt(0),s2=ch.charCodeAt(1);
+   out+="\\u"+(s>32767?s-65536:s)+"?\\u"+(s2>32767?s2-65536:s2)+"?"}
+ }
+ return out;
+}
+function rtfDecodeEntities(t){
+ const named={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:"\u00a0",copy:"©",reg:"®",
+  hellip:"…",mdash:"—",ndash:"–",lsquo:"‘",rsquo:"’",ldquo:"“",rdquo:"”",
+  laquo:"«",raquo:"»",middot:"·",bull:"•",check:"✓"};
+ return String(t).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g,(m,e)=>{
+  if(e[0]==="#"){const n=e[1]==="x"||e[1]==="X"?parseInt(e.slice(2),16):parseInt(e.slice(1),10);
+   return Number.isFinite(n)?String.fromCodePoint(n):m}
+  return named[e]!==undefined?named[e]:m});
+}
+function rtfParseHtml(html){
+ const root={tag:"#root",attrs:{},children:[]},stack=[root];
+ const voids=new Set(["br","img","input","hr","meta","link","col"]);
+ const re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^<>]*?)?)(\/?)>|([^<]+)/g;
+ let m;
+ while((m=re.exec(String(html||"")))){
+  if(m[5]!==undefined){stack[stack.length-1].children.push({tag:"#text",text:rtfDecodeEntities(m[5])});continue}
+  if(!m[2])continue;
+  const tag=m[2].toLowerCase();
+  if(m[1]){for(let i=stack.length-1;i>0;i--){if(stack[i].tag===tag){stack.length=i;break}}continue}
+  const attrs={};
+  const are=/([a-zA-Z-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;let am;
+  while((am=are.exec(m[3]||"")))attrs[am[1].toLowerCase()]=rtfDecodeEntities(am[2]??am[3]??am[4]??"");
+  const node={tag,attrs,children:[]};
+  stack[stack.length-1].children.push(node);
+  if(!voids.has(tag)&&m[4]!=="/")stack.push(node);
+ }
+ return root;
+}
+function rtfParseStyle(s){
+ const out={};
+ String(s||"").split(";").forEach(part=>{
+  const i=part.indexOf(":");if(i<0)return;
+  out[part.slice(0,i).trim().toLowerCase()]=part.slice(i+1).trim();
+ });
+ return out;
+}
+function rtfParseColor(v){
+ if(!v)return null;v=String(v).trim().toLowerCase();
+ const named={black:[0,0,0],white:[255,255,255],red:[255,0,0],blue:[0,0,255],
+  yellow:[255,255,0],pink:[255,192,203],gray:[128,128,128],grey:[128,128,128],
+  green:[0,128,0],purple:[128,0,128],orange:[255,165,0],transparent:null};
+ if(v in named)return named[v];
+ let m=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+ if(m){let h=m[1];if(h.length===3)h=h.split("").map(c=>c+c).join("");
+  return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+ m=v.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+ if(m)return[+m[1],+m[2],+m[3]];
+ return null;
+}
+function noteHtmlToRtf(html,title){
+ const fonts=[],fontIdx=new Map(),colors=[],colorIdx=new Map();
+ const regFont=name=>{
+  name=String(name||"Arial").replace(/["']/g,"").trim()||"Arial";
+  const low=name.toLowerCase();
+  if(["system-ui","-apple-system","segoe ui","roboto","helvetica","sans-serif","sans"].includes(low))name="Arial";
+  else if(["serif","times","times new roman"].includes(low))name="Georgia";
+  else if(["monospace","courier"].includes(low))name="Courier New";
+  else if(low==="arial")name="Arial";
+  else if(low==="calibri")name="Calibri";
+  else if(low==="georgia")name="Georgia";
+  else if(low==="courier new")name="Courier New";
+  if(!fontIdx.has(name)){fontIdx.set(name,fonts.length);fonts.push(name)}
+  return fontIdx.get(name);
+ };
+ const regColor=rgb=>{
+  if(!rgb)return 0;
+  const key=rgb.join(",");
+  if(!colorIdx.has(key)){colors.push(rgb);colorIdx.set(key,colors.length)} /* 1-based: 0 = automático */
+  return colorIdx.get(key);
+ };
+ const BLACK=regColor([33,33,33]),LINKBLUE=regColor([81,45,168]);
+ regFont("Arial");
+ const base={bold:false,italic:false,under:false,strike:false,font:"Arial",px:19,color:BLACK,bg:0,align:"left",pre:false};
+ const charCtl=c=>"\\f"+regFont(c.font)+"\\fs"+Math.max(8,Math.round(c.px*1.5))+
+  (c.bold?"\\b":"\\b0")+(c.italic?"\\i":"\\i0")+(c.under?"\\ul":"\\ulnone")+
+  (c.strike?"\\strike":"\\strike0")+"\\cf"+c.color+"\\chcbpat"+c.bg+"\\cb"+c.bg+" ";
+ const alignCtl=a=>({left:"\\ql",center:"\\qc",right:"\\qr",justify:"\\qj"}[a]||"\\ql");
+ function ctxFor(node,ctx){
+  const c={...ctx},st=rtfParseStyle(node.attrs.style),tag=node.tag;
+  if(tag==="b"||tag==="strong")c.bold=true;
+  if(tag==="i"||tag==="em")c.italic=true;
+  if(tag==="u")c.under=true;
+  if(tag==="s"||tag==="strike"||tag==="del")c.strike=true;
+  if(tag==="pre"||tag==="code")c.pre=true;
+  if(/^h[1-6]$/.test(tag)){c.bold=true;c.px=[30,26,23,21,19,19][+tag[1]-1]}
+  if(st["font-weight"]){const w=st["font-weight"].toLowerCase();
+   c.bold=w==="bold"||w==="bolder"||parseInt(w)>=600}
+  if(st["font-style"])c.italic=/italic|oblique/.test(st["font-style"].toLowerCase());
+  const deco=((st["text-decoration"]||"")+" "+(st["text-decoration-line"]||"")).toLowerCase();
+  if(/underline/.test(deco))c.under=true;
+  if(/line-through/.test(deco))c.strike=true;
+  if(deco.trim()==="none"){c.under=false;c.strike=false}
+  if(st["font-family"])c.font=st["font-family"].split(",")[0];
+  if(node.attrs.face)c.font=node.attrs.face.split(",")[0];
+  const fs=(st["font-size"]||"").toLowerCase();
+  if(fs){const n=parseFloat(fs);
+   if(/px$/.test(fs))c.px=n;
+   else if(/pt$/.test(fs))c.px=n/0.75;
+   else if(/rem$/.test(fs))c.px=n*19;
+   else if(/em$/.test(fs)||/%$/.test(fs))c.px=ctx.px*(/%$/.test(fs)?n/100:n);
+   else if(n)c.px=n}
+  if(node.attrs.size&&tag==="font"){const n=parseInt(node.attrs.size);
+   if(n>=1&&n<=7)c.px=[12,14,17,19,23,30,36][n-1]}
+  const col=rtfParseColor(st.color||node.attrs.color);
+  if(col)c.color=regColor(col);
+  const bg=rtfParseColor(st["background-color"]||st.background||node.attrs.bgcolor);
+  if(bg)c.bg=regColor(bg);
+  if(tag==="mark"&&!bg)c.bg=regColor([255,245,157]);
+  const ta=(st["text-align"]||node.attrs.align||"").toLowerCase();
+  if(ta&&/^(left|center|right|justify)$/.test(ta))c.align=ta;
+  return c;
+ }
+ const blocks=new Set(["p","div","li","tr","h1","h2","h3","h4","h5","h6","blockquote","pre","section","article"]);
+ function walk(node,ctx,list){
+  if(node.tag==="#text"){
+   const t=ctx.pre?node.text:node.text.replace(/\s+/g," ");
+   return ctx.pre?t.split("\n").map(rtfEscText).join("\\line "):rtfEscText(t);
+  }
+  const tag=node.tag;
+  if(tag==="script"||tag==="style"||tag==="head")return"";
+  const c=ctxFor(node,ctx);
+  if(tag==="br")return"\\line ";
+  if(tag==="hr")return"\\pard"+alignCtl(c.align)+"\\par ";
+  if(tag==="img")return"{\\i "+rtfEscText("[imagem]")+"} ";
+  if(tag==="input"){
+   if((node.attrs.type||"").toLowerCase()==="checkbox")
+    return rtfEscText(("checked" in node.attrs)?"☑ ":"☐ ");
+   return"";
+  }
+  if(tag==="a"){
+   const href=(node.attrs.href||"").trim();
+   const inner=node.children.map(ch=>walk(ch,{...c,under:true,color:LINKBLUE},list)).join("")||rtfEscText(href);
+   if(!/^https?:\/\//i.test(href))return "{"+charCtl(c)+inner+"}";
+   const url=href.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+   return "{\\field{\\*\\fldinst HYPERLINK \""+url+"\"}{\\fldrslt {"+
+    charCtl({...c,under:true,color:LINKBLUE})+inner+"}}}";
+  }
+  if(tag==="ul"||tag==="ol"){
+   const inner={type:tag,depth:(list?list.depth+1:1),n:0};
+   return node.children.map(ch=>walk(ch,c,inner)).join("");
+  }
+  if(tag==="table")return node.children.map(ch=>walk(ch,c,list)).join("");
+  if(tag==="td"||tag==="th"){
+   const inner=node.children.map(ch=>walk(ch,c,list)).join("");
+   return "{"+charCtl(c)+inner+"}\\tab ";
+  }
+  if(blocks.has(tag)){
+   let prefix="";
+   const depth=list?list.depth:0;
+   if(tag==="li"&&list){
+    prefix=list.type==="ol"?rtfEscText((++list.n)+". "):rtfEscText("• ");
+   }
+   const inner=node.children.map(ch=>walk(ch,c,list)).join("");
+   const indent=tag==="li"&&depth?"\\li"+(360*depth)+"\\fi-360":"";
+   return "\\pard"+alignCtl(c.align)+indent+" {"+charCtl(c)+prefix+inner+"}\\par ";
+  }
+  const inner=node.children.map(ch=>walk(ch,c,list)).join("");
+  if(!inner)return"";
+  return "{"+charCtl(c)+inner+"}";
+ }
+ const root=rtfParseHtml(html);
+ const body=root.children.map(ch=>walk(ch,base,null)).join("");
+ const fontTbl="{\\fonttbl"+fonts.map((f,i)=>{
+  const fam=/courier/i.test(f)?"\\fmodern":/georgia|times|serif/i.test(f)?"\\froman":"\\fswiss";
+  return "{\\f"+i+fam+"\\fcharset0 "+f+";}"}).join("")+"}";
+ const colorTbl="{\\colortbl;"+colors.map(rgb=>"\\red"+rgb[0]+"\\green"+rgb[1]+"\\blue"+rgb[2]+";").join("")+"}";
+ const titleRtf="\\pard\\ql {\\f0\\fs36\\b\\cf"+BLACK+" "+rtfEscText(title||"Sem título")+"}\\par\\par ";
+ return "{\\rtf1\\ansi\\ansicpg1252\\deff0"+fontTbl+colorTbl+
+  "\\viewkind4\\uc1 "+titleRtf+"\\pard\\ql "+charCtl(base)+body+"}";
+}
+/* RTF-CONVERTER-END */
+$("#exp-rtf").onclick=()=>{if(!noteCard)return;saveNote();
+ const rtf=noteHtmlToRtf(cleanNoteHtml(),noteCard.title||"Sem título");
+ downloadFile(noteFileName("rtf"),new Blob([rtf],{type:"application/rtf"}));
+ toast("RTF exportado ✓")};
+$("#exp-pdf").onclick=()=>{if(!noteCard)return;saveNote();
+ $("#printarea").innerHTML="<h1>"+esc(noteCard.title||"Sem título")+"</h1>"+cleanNoteHtml();
+ window.print()};
+
+/* Mantém a tela da nota dentro da área visível acima do teclado */
+(function(){const nv=$("#noteview");function fit(){if(!window.visualViewport)return;const vv=visualViewport;nv.style.height=vv.height+"px";nv.style.transform="translateY("+vv.offsetTop+"px)"}
+if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}fit()})();
+/* Tocar nos botões da barra não pode roubar o foco da nota
+   (senão o teclado e a barra de edição recolhem a cada toque). */
+document.querySelectorAll("#fmtbar button,#nundo,#nredo,#nfmt").forEach(b=>{
+ b.tabIndex=-1;
+ let suppressUntil=0;
+ b.addEventListener("pointerdown",e=>e.preventDefault());
+ b.addEventListener("pointerup",e=>{
+   if(e.pointerType==="mouse")return;
+   e.preventDefault();suppressUntil=Date.now()+700;b.click();
+ });
+ b.addEventListener("click",e=>{
+   if(e.isTrusted&&Date.now()<suppressUntil){e.stopImmediatePropagation();e.preventDefault()}
+ },true);
+ b.addEventListener("mousedown",e=>e.preventDefault());
+});
+$("#nundo").addEventListener("mousedown",e=>e.preventDefault());
+$("#nredo").addEventListener("mousedown",e=>e.preventDefault());
+let noteUndoStack=[],noteRedoStack=[];
+function pushNoteUndo(){noteUndoStack.push(cleanNoteHtml());
+ if(noteUndoStack.length>80)noteUndoStack.shift();noteRedoStack=[]}
+$("#nundo").onclick=()=>{
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ const fmtOpen=$("#fmtbar").classList.contains("open");
+ if(noteUndoStack.length){noteRedoStack.push(cleanNoteHtml());nc.innerHTML=noteUndoStack.pop()}
+ else document.execCommand("undo");
+ if(fmtOpen)$("#fmtbar").classList.add("open");
+ noteDirty=true;saveNote()};
+$("#nredo").onclick=()=>{
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ const fmtOpen=$("#fmtbar").classList.contains("open");
+ if(noteRedoStack.length){noteUndoStack.push(cleanNoteHtml());nc.innerHTML=noteRedoStack.pop()}
+ else document.execCommand("redo");
+ if(fmtOpen)$("#fmtbar").classList.add("open");
+ noteDirty=true;saveNote()};
+function restoreSelection(){
+ const s=getSelection();
+ if((!s.rangeCount||s.isCollapsed||!nc.contains(s.anchorNode))&&savedRange&&!savedRange.collapsed){
+  nc.focus({preventScroll:true});
+  s.removeAllRanges();s.addRange(savedRange.cloneRange());
+ }
+}
+/* A+ / A−: aumenta/diminui a letra em passos de 2px (12px a 40px).
+   Com trecho selecionado, vale só para ele; sem seleção, vale para a nota
+   inteira. O tamanho atual é lido do trecho/bloco (padrão da nota: 19px).
+   Cada toque guarda um retrato na pilha manual, então o ↩ (e Ctrl+Z)
+   desfaz passo a passo. */
+function currentFontPx(node){
+ let el=node&&node.nodeType===1?node:(node?node.parentElement:null);
+ while(el&&el!==nc){
+  if(el.style&&el.style.fontSize)return parseFloat(el.style.fontSize)||19;
+  el=el.parentElement;
+ }
+ return 19;
+}
+function stepFontSize(delta){
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ restoreSelection();
+ const sel=getSelection();
+ const hasSel=sel.rangeCount&&!sel.isCollapsed&&nc.contains(sel.anchorNode);
+ const base=hasSel?currentFontPx(sel.anchorNode):currentFontPx(nc.firstChild);
+ const px=Math.min(40,Math.max(12,Math.round(base)+delta));
+ if(px===Math.round(base)){toast(delta>0?"Letra já está no tamanho máximo.":"Letra já está no tamanho mínimo.");return}
+ pushNoteUndo();
+ if(hasSel){
+  const r=sel.getRangeAt(0);
+  /* seleção cobre exatamente um span de tamanho: só atualiza, sem aninhar */
+  const only=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:null;
+  if(only&&only.tagName==="SPAN"&&only.style.fontSize&&r.toString()===only.textContent){
+   only.style.fontSize=px+"px";saveNote();return;
+  }
+  const span=document.createElement("span");
+  span.style.fontSize=px+"px";
+  try{r.surroundContents(span)}catch(e){span.appendChild(r.extractContents());r.insertNode(span)}
+  sel.removeAllRanges();const nr=document.createRange();
+  nr.selectNodeContents(span);sel.addRange(nr);
+ }else{
+  /* sem seleção: nota inteira — um span único em volta de tudo,
+     reaproveitado nos próximos toques para não aninhar spans */
+  let wrap=nc.children.length===1&&nc.firstElementChild.tagName==="SPAN"&&nc.firstElementChild.dataset.kbFontWrap?nc.firstElementChild:null;
+  if(!wrap){
+   wrap=document.createElement("span");wrap.dataset.kbFontWrap="1";wrap.style.display="block";
+   while(nc.firstChild)wrap.appendChild(nc.firstChild);
+   nc.appendChild(wrap);
+  }
+  wrap.style.fontSize=px+"px";
+ }
+ saveNote();
+}
+$("#nfontplus").addEventListener("mousedown",e=>e.preventDefault());
+$("#nfontminus").addEventListener("mousedown",e=>e.preventDefault());
+$("#nfontplus").onclick=()=>stepFontSize(2);
+$("#nfontminus").onclick=()=>stepFontSize(-2);
+document.querySelectorAll("#fmtbar [data-cmd]").forEach(b=>{
+ b.addEventListener("mousedown",e=>e.preventDefault());
+ b.onclick=()=>{restoreSelection();pushNoteUndo();
+  document.execCommand(b.dataset.cmd);noteDirty=true;saveNote()}});
+function highlight(color){
+ restoreSelection();
+ const s=getSelection();
+ if(!s.rangeCount||s.isCollapsed){toast("Selecione o trecho para destacar.");return}
+ pushNoteUndo();
+ document.execCommand("styleWithCSS",false,true);document.execCommand("hiliteColor",false,color);noteDirty=true;saveNote();
+}
+$("#hly").addEventListener("mousedown",e=>e.preventDefault());
+$("#hlb").addEventListener("mousedown",e=>e.preventDefault());
+$("#hly").onclick=()=>highlight("#fff59d");
+$("#hlb").onclick=()=>highlight("#bbdefb");
+$("#hlp").addEventListener("mousedown",e=>e.preventDefault());
+$("#hlp").onclick=()=>highlight("#f8bbd0");
+$("#ncheck").addEventListener("mousedown",e=>e.preventDefault());
+$("#ncheck").onclick=()=>{pushNoteUndo();
+ document.execCommand("insertHTML",false,'<div><input type="checkbox"> </div>');
+ noteDirty=true;saveNote()};
+$("#nerase").addEventListener("mousedown",e=>e.preventDefault());
+$("#nerase").onclick=()=>{
+ restoreSelection();
+ const s=getSelection();
+ if(!s.rangeCount||s.isCollapsed||!nc.contains(s.anchorNode)){
+  toast("Selecione o texto formatado e toque na borracha.");return}
+ pushNoteUndo();
+ document.execCommand("removeFormat");
+ document.execCommand("unlink");
+ noteDirty=true;saveNote();toast("Formatação limpa ✓")};
+/* Fonte: seleção ou nota inteira, como o A+/A− */
+function applyFontFamily(family){
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ restoreSelection();
+ const sel=getSelection();
+ const hasSel=sel.rangeCount&&!sel.isCollapsed&&nc.contains(sel.anchorNode);
+ pushNoteUndo();
+ if(hasSel){
+  const r=sel.getRangeAt(0);
+  const only=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:null;
+  if(only&&only.tagName==="SPAN"&&r.toString()===only.textContent){
+   only.style.fontFamily=family;noteDirty=true;saveNote();return;
+  }
+  const span=document.createElement("span");span.style.fontFamily=family;
+  try{r.surroundContents(span)}catch(e){span.appendChild(r.extractContents());r.insertNode(span)}
+  sel.removeAllRanges();const nr=document.createRange();
+  nr.selectNodeContents(span);sel.addRange(nr);
+ }else{
+  let wrap=nc.children.length===1&&nc.firstElementChild.tagName==="SPAN"&&nc.firstElementChild.dataset.kbFontWrap?nc.firstElementChild:null;
+  if(!wrap){
+   wrap=document.createElement("span");wrap.dataset.kbFontWrap="1";wrap.style.display="block";
+   while(nc.firstChild)wrap.appendChild(nc.firstChild);
+   nc.appendChild(wrap);
+  }
+  wrap.style.fontFamily=family;
+ }
+ noteDirty=true;saveNote();
+}
+$("#nfontfamily").addEventListener("change",e=>{
+ const v=e.target.value;e.target.value="";
+ if(v)applyFontFamily(v)});
+/* Hiperlink: trecho/parágrafo selecionado vira link; sem seleção, insere.
+   No mobile o execCommand("createLink"/"insertHTML") falha depois que o
+   foco vai para o diálogo, então a aplicação é manual, sobre o Range
+   fotografado no toque no botão (linkSnapshot). */
+$("#nlink").addEventListener("mousedown",e=>e.preventDefault());
+$("#nlink").onclick=()=>{
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ const fmtWasOpen=$("#fmtbar").classList.contains("open");
+ let range=null;
+ if(linkSnapshot&&Date.now()-linkSnapshot.at<3000)range=linkSnapshot.range;
+ if(!range){
+  const sel=getSelection();
+  if(sel.rangeCount&&nc.contains(sel.anchorNode))range=sel.getRangeAt(0).cloneRange();
+  else if(savedRange&&!savedRange.collapsed)range=savedRange.cloneRange();
+  else if(savedCaret)range=savedCaret.cloneRange();
+ }
+ if(range&&!(range.startContainer.isConnected&&nc.contains(range.commonAncestorContainer)))range=null;
+ const selText=range?range.toString().trim():"";
+ let anchor=null;
+ if(range){let n=range.commonAncestorContainer;
+  anchor=(n.nodeType===1?n:n.parentElement)?.closest?.("a")||null;
+  if(anchor&&!nc.contains(anchor))anchor=null}
+ sheet.innerHTML=`<button type="button" class="x" onclick="closeSheet()">✕</button>
+  <h2>${anchor?"Editar hiperlink":"Inserir hiperlink"}</h2>
+  ${selText?`<p class="hint">O trecho selecionado vira o link: “${esc(selText.slice(0,90))}”</p>`
+    :`<p class="hint">Sem seleção: o link entra onde o cursor está. Sozinho num parágrafo, ele vira um card na leitura.</p>`}
+  <label class="f" for="lk-url">Endereço (URL)</label>
+  <input class="t" id="lk-url" type="text" inputmode="url" placeholder="https://…" value="${esc(anchor?anchor.getAttribute("href"):"")}" autocomplete="off" autocapitalize="none" spellcheck="false">
+  ${selText?"":`<label class="f" for="lk-text">Texto do link (opcional)</label>
+  <input class="t" id="lk-text" placeholder="Se vazio, entra o próprio endereço" autocomplete="off">`}
+  <div class="row">
+   <button type="button" class="btn gold small" id="lk-save">${anchor?"Salvar link":"Inserir link"}</button>
+   ${anchor?`<button type="button" class="btn danger small" id="lk-remove">Remover link</button>`:""}
+   <button type="button" class="btn ghost small" id="lk-cancel">Cancelar</button>
+  </div>`;
+ showSheet(true);sheetDirty=false;
+ const inp=$("#lk-url");
+ inp.addEventListener("input",()=>sheetDirty=true);
+ const finish=()=>{ /* volta para a nota, barra de formatação como estava */
+  if(fmtWasOpen)$("#fmtbar").classList.add("open");
+  nc.focus({preventScroll:true});
+ };
+ const restoreRange=()=>{finish();
+  if(range&&range.startContainer.isConnected){
+   const s=getSelection();s.removeAllRanges();s.addRange(range.cloneRange())}};
+ $("#lk-cancel").onclick=()=>{closeSheet();restoreRange()};
+ const rm=$("#lk-remove");
+ if(rm)rm.onclick=()=>{pushNoteUndo();
+  const parent=anchor.parentNode;
+  while(anchor.firstChild)parent.insertBefore(anchor.firstChild,anchor);
+  anchor.remove();parent.normalize();
+  noteDirty=true;saveNote();closeSheet();finish();
+  toast("Link removido ✓")};
+ $("#lk-save").onclick=()=>{
+  let url=inp.value.trim();
+  if(!url){toast("Cole o endereço do link.");inp.focus();return}
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  pushNoteUndo();
+  if(anchor){anchor.href=url;anchor.target="_blank";anchor.rel="noopener"}
+  else{
+   const a=document.createElement("a");
+   a.href=url;a.target="_blank";a.rel="noopener";
+   if(range&&!range.collapsed&&range.startContainer.isConnected){
+    /* seleção/parágrafo: o trecho fotografado vira o link */
+    a.appendChild(range.extractContents());
+    if(!a.textContent.trim())a.textContent=selText||url;
+    range.insertNode(a);
+   }else{
+    a.textContent=(($("#lk-text")||{}).value||"").trim()||url;
+    if(range&&range.startContainer.isConnected&&nc.contains(range.commonAncestorContainer)){
+     range.insertNode(a);
+     const sp=document.createTextNode(" ");
+     a.after(sp);
+     const s=getSelection(),nr=document.createRange();
+     nr.setStartAfter(sp);nr.collapse(true);
+     s.removeAllRanges();s.addRange(nr);
+    }else{
+     /* sem cursor na nota: link entra num parágrafo novo no fim */
+     const par=document.createElement("p");par.appendChild(a);nc.appendChild(par);
+    }
+   }
+  }
+  savedRange=null;linkSnapshot=null;
+  noteDirty=true;saveNote();closeSheet();finish();toast("Link pronto ✓");
+ };
+ inp.addEventListener("keydown",e=>{e.stopPropagation();
+  if(e.key==="Enter"){e.preventDefault();$("#lk-save").click()}
+  else if(e.key==="Escape")closeSheet()});
+ /* No celular não força o foco: o teclado abriria por cima do diálogo
+    e roubaria a seleção; o usuário toca no campo. No desktop, foca. */
+ if(window.matchMedia&&matchMedia("(pointer:fine)").matches)
+  requestAnimationFrame(()=>setTimeout(()=>inp.focus(),60));
+};
+/* Tocar na imagem da nota abre em tela cheia */
+nc.addEventListener("click",e=>{
+ const card=e.target.closest("[data-linkcard]");
+ if(card)return; /* o card é um <a>: abre em nova aba */
+ const img=e.target.closest("img");
+ if(img){$("#imgview img").src=img.src;$("#imgview").classList.add("open");kbPush("img")}});
+$("#imgview").onclick=()=>kbClose("img",()=>$("#imgview").classList.remove("open"));
+/* Inserir imagem: comprime (máx. 1280px, JPEG) e entra no cursor */
+$("#nimg").onclick=()=>{
+ if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
+ $("#imgfile").click()};
+$("#imgfile").addEventListener("change",e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(url);
+  const sc=Math.min(1,1280/Math.max(im.width,im.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+  cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+  const src=cv.toDataURL("image/jpeg",0.82);
+  nc.focus({preventScroll:true});pushNoteUndo();
+  document.execCommand("insertHTML",false,'<img src="'+src+'" alt="">');
+  noteDirty=true;saveNote();toast("Imagem inserida ✓")};
+ im.onerror=()=>{URL.revokeObjectURL(url);toast("Não consegui ler essa imagem.")};
+ im.src=url});
+
+$("#btnsearch").onclick=()=>{
+ const bar=$("#searchbar"),open=bar.classList.toggle("open");
+ if(open){renderCatPills();$("#search").focus()}
+ else{$("#search").value="";query="";queryCat="";render()}};
+$("#search").addEventListener("input",e=>{query=e.target.value.trim();render()});
+$("#btnsync").onclick=()=>openSync(); // drive-sync.js carrega depois
+$("#fab").onclick=e=>{e.stopPropagation();$("#fabmenu").classList.toggle("open")};
+document.addEventListener("click",e=>{
+ if(!e.target.closest("#fabmenu,#fab"))$("#fabmenu").classList.remove("open")});
+$("#fab-note").onclick=()=>{$("#fabmenu").classList.remove("open");createNote(activeCol)};
+$("#fab-folder").onclick=()=>{$("#fabmenu").classList.remove("open");createColumn()};
+let resizeT;window.addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(render,200)});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){closeSheet();$("#imgview").classList.remove("open")}});
+/* ===== Alarme do Lembrete =====
+   Com o app aberto: sino (Web Audio) + aviso na tela + aba piscando.
+   Ao reabrir, lembretes que venceram desde a última abertura aparecem
+   agrupados, sem sino em loop. Notas na Lixeira não disparam. */
+const ALARM_FIRED="notandro-alarm-fired",ALARM_LAST="notandro-alarm-lastseen",ALARM_SNOOZE="notandro-alarm-snooze";
+let audioCtx=null,flashTimer=null,alarmQueue=[];
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function unlockAudio(){
+ try{
+  if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+ }catch(e){}
+}
+window.addEventListener("pointerdown",unlockAudio);
+window.addEventListener("keydown",unlockAudio);
+function ringBell(){
+ try{
+  unlockAudio();if(!audioCtx)return;
+  const t0=audioCtx.currentTime+0.02;
+  [0,0.45,0.9].forEach(off=>{
+   [[880,.5],[1318,.22]].forEach(([f,g])=>{
+    const o=audioCtx.createOscillator(),gn=audioCtx.createGain();
+    o.type="sine";o.frequency.value=f;
+    gn.gain.setValueAtTime(0.0001,t0+off);
+    gn.gain.exponentialRampToValueAtTime(g,t0+off+0.02);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t0+off+0.42);
+    o.connect(gn);gn.connect(audioCtx.destination);
+    o.start(t0+off);o.stop(t0+off+0.45);
+   });
+  });
+ }catch(e){/* áudio bloqueado: o piscar da aba continua */}
+}
+const APP_ICON="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#512da8"/><text x="50" y="72" font-size="64" font-family="Arial" font-weight="bold" fill="white" text-anchor="middle">N</text></svg>');
+const BELL_ICON="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔔</text></svg>');
+function setFavicon(href){
+ let l=document.querySelector('link[rel="icon"]');
+ if(!l){l=document.createElement("link");l.rel="icon";document.head.appendChild(l)}
+ l.href=href;
+}
+function startFlash(){
+ if(flashTimer)return;let on=false;
+ flashTimer=setInterval(()=>{on=!on;
+  document.title=on?"🔔 Lembrete — Notandro":"Notandro";
+  setFavicon(on?BELL_ICON:APP_ICON);
+ },800);
+}
+function stopFlash(){
+ if(flashTimer){clearInterval(flashTimer);flashTimer=null}
+ document.title="Notandro";setFavicon(APP_ICON);
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible")stopFlash();
+ lsSet(ALARM_LAST,Date.now());
+});
+window.addEventListener("focus",stopFlash);
+function occurrenceOf(c,now){
+ /* última ocorrência <= agora (ou a próxima, se ainda não venceu) */
+ if(!c.due)return null;
+ let d=c.due;const time=c.time||"09:00";
+ let occ=new Date(d+"T"+time+":00").getTime();
+ if(isNaN(occ))return null;
+ if(!c.rec)return occ;
+ let guard=0;
+ while(guard++<2000){
+  const nd=advanceDate(d,c.rec);
+  const nocc=new Date(nd+"T"+time+":00").getTime();
+  if(nocc>now)break;
+  d=nd;occ=nocc;
+ }
+ return occ;
+}
+function showAlarm(items,ring){
+ alarmQueue=items;
+ $("#alarmmsg").innerHTML=items.map(i=>"• <b>"+esc(i.card.title)+"</b>"+
+  (i.card.due?' <span class="hint">('+esc(dueLabel(i.card))+")</span>":"")).join("<br>");
+ $("#alarmbar").classList.add("open");
+ startFlash();
+ if(ring)ringBell();
+}
+function hideAlarm(){$("#alarmbar").classList.remove("open");alarmQueue=[];stopFlash()}
+$("#alarm-dismiss").onclick=hideAlarm;
+$("#alarm-snooze").onclick=()=>{
+ const snooze=lsGet(ALARM_SNOOZE,{}),fired=lsGet(ALARM_FIRED,{});
+ alarmQueue.forEach(i=>{snooze[i.key]=Date.now()+10*60*1000;delete fired[i.key]});
+ lsSet(ALARM_SNOOZE,snooze);lsSet(ALARM_FIRED,fired);
+ hideAlarm();toast("Lembrete adiado por 10 minutos 🔔");
+};
+function checkAlarms(initial){
+ const now=Date.now();
+ const fired=lsGet(ALARM_FIRED,{}),snooze=lsGet(ALARM_SNOOZE,{});
+ const lastSeen=lsGet(ALARM_LAST,0);
+ const due=[];
+ state.cards.forEach(c=>{
+  if(!c.due||c.col==="lixeira")return;
+  const occ=occurrenceOf(c,now);
+  if(occ===null||occ>now)return;
+  const key=c.id+"@"+occ;
+  if(fired[key])return;
+  if(snooze[key]&&snooze[key]>now)return;
+  if(initial&&lastSeen&&occ<=lastSeen){fired[key]=now;return} // venceu antes da última abertura: já avisado
+  if(initial&&!lastSeen){fired[key]=now;return} // primeira abertura: não despeja histórico
+  due.push({card:c,key,occ});
+ });
+ due.forEach(i=>{fired[i.key]=now;delete snooze[i.key]});
+ /* limpa registros antigos (30 dias) */
+ Object.keys(fired).forEach(k=>{if(now-fired[k]>30*864e5)delete fired[k]});
+ lsSet(ALARM_FIRED,fired);lsSet(ALARM_SNOOZE,snooze);lsSet(ALARM_LAST,now);
+ if(due.length)showAlarm(due,!initial);
+ return due;
+}
+function initAlarms(){
+ checkAlarms(true);
+ setInterval(()=>checkAlarms(false),20000);
+ setInterval(()=>lsSet(ALARM_LAST,Date.now()),60000);
+ window.addEventListener("beforeunload",()=>lsSet(ALARM_LAST,Date.now()));
+}
+
+load();render();initAlarms();
+</script>
+<script src="./drive-sync.js"></script>
+<script>
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+   if(reloaded||sessionStorage.getItem("notandro-sw-reloaded"))return;
+   reloaded=true;sessionStorage.setItem("notandro-sw-reloaded","1");location.reload();
+ });
+ window.addEventListener("load",()=>{
+   navigator.serviceWorker.register("./sw.js")
+     .then(r=>r.update()).catch(()=>{});
+ });
+}
+</script>
+</body></html>
