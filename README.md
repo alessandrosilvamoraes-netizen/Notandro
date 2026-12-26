@@ -27,8 +27,7 @@ Google Drive. Só o código fica neste repositório — suas notas, não.
 
 ## Como conectar o Google Drive
 
-Pré-requisito único: colar o `GOOGLE_CLIENT_ID` no código (abaixo).
-Depois disso, dentro do app:
+O `GOOGLE_CLIENT_ID` já está configurado no código. Dentro do app:
 
 1. Toque no botão **↻** (canto superior direito).
 2. Toque em **Conectar Google Drive** e autorize com sua conta Google.
@@ -46,31 +45,17 @@ O acesso é só ao arquivo que o próprio Notandro cria (escopo
 Sem conectar, o app funciona 100% local. Em ↻ também há
 **Exportar/Importar JSON** como reserva manual.
 
-## Publicação — passos pendentes (uma vez só)
+## Publicação — já feita
 
-1. **GitHub:** criar o repositório público **Notandro**, subir estes
-   arquivos na raiz da branch `main` e ativar **Settings → Pages**
-   (branch `main`, pasta `/ (root)`). O site fica em
-   `https://SEU-USUARIO.github.io/Notandro/`.
-2. **Google Cloud Console:** criar um projeto (ex.: "Notandro").
-3. Em **APIs e serviços → Biblioteca**, ativar a **Google Drive API**.
-4. Em **APIs e serviços → Tela de consentimento OAuth**, configurar como
-   "Externo", preencher o básico e adicionar como **usuários de teste**:
-   `alessandrosilvamoraes@gmail.com` e `alegerinbb@gmail.com`
-   (ou publicar o app).
-5. Em **APIs e serviços → Credenciais → Criar credenciais → ID do cliente
-   OAuth**, escolher **Aplicativo da Web**.
-6. Em **Origens JavaScript autorizadas**, adicionar o endereço do site:
-   `https://SEU-USUARIO.github.io`
-7. Copiar o ID gerado e colar em [`drive-sync.js`](drive-sync.js), na linha:
-
-   ```js
-   const GOOGLE_CLIENT_ID = "PREENCHER_CLIENT_ID_AQUI";
-   ```
-
-   Depois, subir o arquivo alterado ao GitHub. Enquanto o ID não for
-   preenchido, o app funciona normalmente offline e o botão ↻ avisa que
-   falta configurar.
+- **GitHub:** repositório público **Notandro**, arquivos na raiz da branch
+  `main`, Pages ativado (branch `main`, pasta `/ (root)`). Site:
+  `https://alessandrosilvamoraes-netizen.github.io/Notandro/`
+- **Google Cloud:** projeto "Notandro", **Google Drive API** ativada,
+  consentimento OAuth "Externo" com os usuários de teste
+  `alessandrosilvamoraes@gmail.com` e `alegerinbb@gmail.com`, cliente
+  OAuth "Aplicativo da Web" com a origem autorizada
+  `https://alessandrosilvamoraes-netizen.github.io` e o ID já colado em
+  [`drive-sync.js`](drive-sync.js) (`GOOGLE_CLIENT_ID`).
 
 O `client_id` de aplicativo web é público (não é segredo) — pode ficar no
 código do repositório sem problema. Nunca compartilhe o *client secret*;

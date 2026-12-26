@@ -15,12 +15,11 @@
    apenas o arquivo que ele mesmo cria (notandro-dados.json), nunca o
    restante do seu Drive.
    ===================================================================== */
-const GOOGLE_CLIENT_ID = "PREENCHER_CLIENT_ID_AQUI"; // ← cole aqui o ID do projeto Google Cloud do Notandro (passo a passo no README)
+const GOOGLE_CLIENT_ID = "536521666260-1cvbneluu3hh2bcku8kuupk3he979j1t.apps.googleusercontent.com"; // ID público do projeto Google Cloud do Notandro
 const DRIVE_FILE_NAME = "notandro-dados.json";
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
-const driveConfigured = () =>
-  !!GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith("PREENCHER");
+const driveConfigured = () => !!GOOGLE_CLIENT_ID;
 
 let tokenClient = null;
 let accessToken = localStorage.getItem("notandro-drive-token") || sessionStorage.getItem("notandro-drive-token") || "";
