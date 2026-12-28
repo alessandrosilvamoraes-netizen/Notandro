@@ -2,7 +2,7 @@
 
 Notas e anotações em pastas — roxo estilo JW Library — instalável como
 aplicativo, funcionando offline e com sincronização opcional pelo
-Google Drive. Versão atual: **1.7** (a versão aparece na tela de
+Google Drive. Versão atual: **1.8** (a versão aparece na tela de
 sincronização, botão ↻).
 
 Toque numa nota para abrir direto o texto em tela cheia; o botão **Ficha**
