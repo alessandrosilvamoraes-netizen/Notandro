@@ -136,6 +136,20 @@ body.dragging *{cursor:grabbing!important}
 .linkcard.yt .lc-foot{display:flex;gap:12px;align-items:center;padding:10px 16px 12px}
 .linkcard .lc-ico.jw{background:#512da8;font-size:17px;letter-spacing:.02em}
 .linkcard .lc-ico.ytico{background:#c00}
+
+/* ===== Barra de rolagem horizontal sempre no rodapé (computador) =====
+   O quadro ocupa a altura da tela; cada coluna rola por dentro, então
+   a barra horizontal do quadro fica visível sem rolar até o fim. */
+@media(min-width:900px){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+ header{flex:none}
+ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:8px}
+ .board{flex:1;min-height:0;align-items:stretch;overflow-y:hidden;padding-bottom:8px}
+ .column{display:flex;flex-direction:column;min-height:0}
+ .colhead{flex:none}
+ .cards{flex:1;min-height:0;overflow-y:auto;align-content:start;padding-right:4px;scrollbar-width:thin}
+}
 </style></head><body>
 <header>
  <div class="headrow">

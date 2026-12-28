@@ -271,7 +271,7 @@ function openSync() {
   const configured = driveConfigured();
   const connected = driveConnected();
   sheet.innerHTML = `<button class="x" onclick="closeSheet()">✕</button>
-   <h2>Sincronização e configurações</h2><p class="hint">Versão 1.6</p>
+   <h2>Sincronização e configurações</h2><p class="hint">Versão 1.7</p>
    <p class="hint">Os dados ficam salvos neste aparelho (funciona offline) e,
    se você conectar, sincronizam automaticamente com o arquivo
    <b>${DRIVE_FILE_NAME}</b> no seu Google Drive — ao abrir o app e a cada
