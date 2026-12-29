@@ -1,11 +1,11 @@
 "use strict";
 /* Notandro PWA — service worker (cache offline do app shell).
    Caminhos relativos: funciona na raiz ou em subpasta (/Notandro/).
-   A cada versão nova, suba o número do CACHE (notandro-v1.9 -> v2.0...):
+   A cada versão nova, suba o número do CACHE (notandro-v1.10 -> v1.11...):
    o install faz skipWaiting, o activate apaga os caches antigos e a
    página recarrega sozinha ao trocar o controlador (ver index.html) —
    é assim que a atualização chega de verdade ao PWA instalado. */
-const CACHE = "notandro-v1.9";
+const CACHE = "notandro-v1.10";
 const SHELL = [
   "./",
   "./index.html",

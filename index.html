@@ -870,16 +870,24 @@ window.addEventListener("popstate",()=>{
  const layer=kbStack.pop();
  if(kbPending){const f=kbPending;kbPending=null;f();return}
  if(layer==="img")$("#imgview").classList.remove("open");
+ else if(layer==="full")$("#noteview").classList.remove("full");
+ else if(layer==="search")closeSearchNow();
+ else if(layer==="fab")$("#fabmenu")&&$("#fabmenu").classList.remove("open");
  else if(layer==="note")closeNoteNow();
- else if(layer==="sheet")ov.classList.remove("open","above");
+ else if(layer==="sheet"){ov.classList.remove("open","above");sheetDirty=false;refreshNoteTitle()}
 });
-function closeNoteNow(){clearTimeout(saveTimer);saveNote();
+function closeNoteNow(){clearTimeout(saveTimer);if(noteCard&&state.cards.some(x=>x.id===noteCard.id))saveNote();
  if(noteCard&&pendingNewNote&&!noteCard.title&&!strip(noteCard.note)&&!/<img/i.test(noteCard.note||"")){
   state.cards=state.cards.filter(x=>x.id!==noteCard.id);persist();render()}
  pendingNewNote=false;noteDirty=false;
  $("#noteview").classList.remove("open");$("#noteview").classList.remove("full");
  const back=noteBack;noteCard=null;noteBack=null;if(back)back()}
-function closeSheet(){kbClose("sheet",()=>{ov.classList.remove("open","above");sheetDirty=false})}
+function closeSheet(){kbClose("sheet",()=>{ov.classList.remove("open","above");sheetDirty=false;refreshNoteTitle()})}
+function refreshNoteTitle(){if(typeof noteCard!=="undefined"&&noteCard&&$("#noteview").classList.contains("open"))$("#notetitle").textContent=noteCard.title||""}
+function closeSheetAndNote(id){const under=typeof noteCard!=="undefined"&&noteCard&&noteCard.id===id&&$("#noteview").classList.contains("open");
+ closeSheet();if(under)setTimeout(()=>kbClose("note",closeNoteNow),90)}
+function closeSearchNow(){const bar=$("#searchbar");if(!bar)return;bar.classList.remove("open");
+ $("#search").value="";query="";queryCat="";render()}
 /* Abrir folha (diálogo) sempre por aqui. No mobile, a barra de
    formatação dispara um clique sintético no pointerup que abre a
    folha; logo em seguida chega o clique real do toque e, com o
@@ -890,7 +898,7 @@ function closeSheet(){kbClose("sheet",()=>{ov.classList.remove("open","above");s
    próprio backdrop) e se a folha já está aberta há mais de 500ms. */
 let sheetOpenedAt=0,ovDownOnBackdrop=false;
 function showSheet(above){
- ov.classList.add("open");ov.classList.toggle("above",!!above);
+ ov.classList.add("open");ov.classList.toggle("above",!!above||$("#noteview").classList.contains("open"));
  sheetOpenedAt=Date.now();ovDownOnBackdrop=false;kbPush("sheet");
 }
 window.addEventListener("beforeunload",e=>{
@@ -928,14 +936,14 @@ function openDetails(id){
    <button class="btn danger small" id="d-del">${inTrash?"Excluir para sempre":"Apagar nota"}</button>
   </div>`;
  showSheet();sheetDirty=false;
- $("#d-note").onclick=()=>openNote(id,()=>openDetails(id));
+ $("#d-note").onclick=()=>{if(noteCard&&noteCard.id===id&&$("#noteview").classList.contains("open"))closeSheet();else openNote(id,()=>openDetails(id))};
  $("#d-edit").onclick=()=>openEditor(id);
  const rst=$("#d-restore");
  if(rst)rst.onclick=()=>{
   const dest=(state.columns.find(x=>!isFixedCol(x.id))||{}).id||"gerais";
   c.col=dest;activeCol=dest;persist();render();closeSheet();
   toast("Nota tirada da Lixeira, em “"+colLabel(dest)+"” ✓")};
- $("#d-del").onclick=()=>{if(deleteCard(c))closeSheet()};
+ $("#d-del").onclick=()=>{if(deleteCard(c))closeSheetAndNote(id)};
 }
 function openEditor(id){
  const c=byId(id);if(!c)return;
@@ -971,7 +979,7 @@ function openEditor(id){
   el.addEventListener("input",()=>sheetDirty=true);
   el.addEventListener("change",()=>sheetDirty=true)});
  $("#e-cancel").onclick=()=>{sheetDirty=false;closeSheet()};
- $("#e-note").onclick=()=>{c.title=$("#e-title").value.trim()||c.title;sheetDirty=false;openNote(c.id,()=>openEditor(c.id))};
+ $("#e-note").onclick=()=>{c.title=$("#e-title").value.trim()||c.title;sheetDirty=false;if(noteCard&&noteCard.id===c.id&&$("#noteview").classList.contains("open")){persist();render();closeSheet()}else openNote(c.id,()=>openEditor(c.id))};
  $("#e-save").onclick=()=>{
   const title=$("#e-title").value.trim();
   const due=$("#e-due").value;
@@ -981,7 +989,7 @@ function openEditor(id){
   if(due)c.recDay=+due.slice(8,10);else delete c.recDay;
   activeCol=c.col;sheetDirty=false;persist();render();closeSheet();toast("Ficha salva ✓");
  };
- $("#e-del").onclick=()=>{sheetDirty=false;if(deleteCard(c))closeSheet()};
+ $("#e-del").onclick=()=>{sheetDirty=false;if(deleteCard(c))closeSheetAndNote(c.id)};
 }
 </script>
 <script>
@@ -1203,16 +1211,15 @@ document.addEventListener("pointerdown",e=>{
 },true);
 $("#nback").onclick=()=>kbClose("note",closeNoteNow);
 $("#nficha").onclick=()=>{
- if(!noteCard)return;const id=noteCard.id;noteBack=null;
- kbClose("note",()=>{closeNoteNow();openDetails(id)})};
+ if(!noteCard)return;clearTimeout(saveTimer);saveNote();openDetails(noteCard.id)};
 $("#nedit").onclick=()=>{
  if(noteEditable){clearTimeout(saveTimer);saveNote();setEditable(false);
   /* sair da edição recolhe formatação e exportação */
   $("#fmtbar").classList.remove("open");$("#exportbar").classList.remove("open");nc.blur()}
  else{setEditable(true);nc.focus()}};
 
-$("#nfull").onclick=()=>{if(noteEditable){toast("Tela cheia é para leitura. Toque no lápis ✎ para sair da edição.");return}$("#noteview").classList.add("full")};
-$("#nfullout").onclick=()=>$("#noteview").classList.remove("full");
+$("#nfull").onclick=()=>{if(noteEditable){toast("Tela cheia é para leitura. Toque no lápis ✎ para sair da edição.");return}$("#noteview").classList.add("full");kbPush("full")};
+$("#nfullout").onclick=()=>kbClose("full",()=>$("#noteview").classList.remove("full"));
 $("#nfmt").onclick=()=>{
  if(!noteEditable){toast("Toque no lápis ✎ para editar a nota.");return}
  $("#fmtbar").classList.toggle("open")};
@@ -1714,19 +1721,22 @@ $("#imgfile").addEventListener("change",e=>{
  im.src=url});
 
 $("#btnsearch").onclick=()=>{
- const bar=$("#searchbar"),open=bar.classList.toggle("open");
- if(open){renderCatPills();$("#search").focus()}
- else{$("#search").value="";query="";queryCat="";render()}};
+ const bar=$("#searchbar");
+ if(bar.classList.contains("open")){kbClose("search",closeSearchNow);return}
+ bar.classList.add("open");kbPush("search");renderCatPills();$("#search").focus()};
 $("#search").addEventListener("input",e=>{query=e.target.value.trim();render()});
 $("#btnsync").onclick=()=>openSync(); // drive-sync.js carrega depois
-$("#fab").onclick=e=>{e.stopPropagation();$("#fabmenu").classList.toggle("open")};
+$("#fab").onclick=e=>{e.stopPropagation();
+ if($("#fabmenu").classList.contains("open"))kbClose("fab",()=>$("#fabmenu").classList.remove("open"));
+ else{$("#fabmenu").classList.add("open");kbPush("fab")}};
 document.addEventListener("click",e=>{
- if(!e.target.closest("#fabmenu,#fab"))$("#fabmenu").classList.remove("open")});
-$("#fab-note").onclick=()=>{$("#fabmenu").classList.remove("open");createNote(activeCol)};
-$("#fab-folder").onclick=()=>{$("#fabmenu").classList.remove("open");createColumn()};
+ if(!e.target.closest("#fabmenu,#fab")&&$("#fabmenu").classList.contains("open"))
+  kbClose("fab",()=>$("#fabmenu").classList.remove("open"))});
+$("#fab-note").onclick=()=>kbClose("fab",()=>{$("#fabmenu").classList.remove("open");createNote(activeCol)});
+$("#fab-folder").onclick=()=>kbClose("fab",()=>{$("#fabmenu").classList.remove("open");createColumn()});
 let resizeT;window.addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(render,200)});
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){closeSheet();$("#imgview").classList.remove("open")}});
+ if(e.key==="Escape"){if($("#imgview").classList.contains("open"))kbClose("img",()=>$("#imgview").classList.remove("open"));else if(ov.classList.contains("open"))closeSheet()}});
 /* ===== Alarme do Lembrete =====
    Com o app aberto: sino (Web Audio) + aviso na tela + aba piscando.
    Ao reabrir, lembretes que venceram desde a última abertura aparecem
